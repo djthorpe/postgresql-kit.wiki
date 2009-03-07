@@ -1,0 +1,20 @@
+#summary Framework for programmatically providing a PostgreSQL server
+
+=PostgresServerKit Framework=
+===========================
+
+This framework is used to start and stop a PostgresSQL server programatically, as a background thread to the main executing thread.
+It requires an area of disk for the storage of the data, which is passed as an argument to the method "startWithDataPath". To use
+this framework, you will need to use the shared server object, which can be accessed using:
+
+  #import <PostgresServerKit/PostgresServerKit.h>
+
+  FLXServer* theServer = [FLXServer sharedServer];
+
+You can set the hostname and port of the server before you start it. If you do not set the hostname, it will default to socket-based
+communication only on the local server. If you set the hostname, it will create a TCP/IP socket for communication.
+
+You start and stop the server using [theServer startWithDataPath] and [theServer stop]. You should set a delegate as both starting
+and stopping is done in the background, and you will want to receive messages on what is going on. As the state changes of the
+server, the delegate method serverStateDidChange is called. You can then programmatically determine if the server is ready to
+accept client connections using the method [sharedServer isRunning].
