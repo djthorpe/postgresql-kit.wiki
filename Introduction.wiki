@@ -1,5 +1,4 @@
-
-#summary Introduction to the postgres-kit project
+#summary Introduction to the postgreskit project
 
 =Introduction=
 
