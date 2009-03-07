@@ -1,0 +1,42 @@
+
+#summary Introduction to the postgres-kit project
+
+=Introduction=
+
+This set of frameworks and test applications consists of the PostgreSQL database, an embedded Cocoa framework for controlling a user-land
+Postgres server process, an embedded Cocoa framework which you can use in your client application for connection to a Postgres server,
+and a Cocoa application which is used to demonstrate the code (and act as a test bed for the frameworks).
+
+I will distribute this "Kit" as an XCode project and a number of "targets". If you compile everything in this XCode project, you'll end up
+with:
+
+  1. A universal binary compiled version of PostgreSQL (version 8.2.5 is currently supported)
+  2. A PostgresServerKit framework which is set up for embedding in your own projects
+  3. A PostgresClientKit framework which is set up for embedding in your own projects
+  4. A PostgresQuery Cocoa application which is used to demonstrate the frameworks and test them
+  
+I believe everything is suitable for both PowerPC and Intel Macintoshes on Lepoard (Mac OS X 10.5) but may not be suitable for 
+64-bit operation. I'm also not sure yet whether an Intel-based server can be connected to a PowerPC-based client, and so forth,
+although this will obviously be tested before proper release.
+
+If CoreData is your thing, you may build on this software, but I would suggest having a look at BaseTen in addition. Here's the
+Apple page for that:
+
+  http://www.apple.com/downloads/macosx/development_tools/baseten.html
+
+There are a number of other PostgreSQL-cocoa bindings on the internet, but pretty much all the alternatives seem to be relatively
+old and perhaps not maintained.
+
+
+Targets
+=======
+
+There are several targets in the XCode project. You'll need to build the "Build Postgressql" target first, which will un-tar
+the copy of postgresql-8.2.5.tar, make some adjustments for universal compilation and then build it. If you don't do this step
+first the other targets will not build. The tar file is uncompressed to ${DERIVED_SOURCES_DIR}. The build is performed and the 
+results of the build are placed in ${BUILT_PRODUCTS_DIR}.
+
+You will then want to proceed with the "PostgresQuery" target. Because the frameworks are dependencies, they will be build as
+well. You can take copies of the frameworks by right clicking on them in the "Products" group and choosing "Reveal in Finder".
+The built frameworks should be workable on PowerPC or Intel based machines, for Lepoard 10.5. I haven't tested these for 64-bit,
+there are a number of places where this could be troublesome however.
