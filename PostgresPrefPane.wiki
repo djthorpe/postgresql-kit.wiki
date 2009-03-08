@@ -6,6 +6,7 @@ http://postgres-kit.googlecode.com/svn/trunk/doc/snapshot.png
 
 Mostly, this preference pane is a proof-of-concept of the use of the PostgresServerKit.
 
+
 ==Installation==
 
 You will need an admin user account. To use the preference pane, install it in your /Library/PreferencePanes folder or drag it into the System Preferences application and install for all users. You will need to click the "Install" button and then choose "Start". 
