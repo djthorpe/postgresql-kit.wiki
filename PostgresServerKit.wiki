@@ -1,7 +1,15 @@
 #summary Framework for programmatically providing a PostgreSQL server
 #sidebar TableOfContents
 
-This framework is used to start and stop a PostgresSQL server programatically, as a background thread to the main executing thread. It requires an area of disk for the storage of the data, which is passed as an argument to the method "startWithDataPath". To use this framework, you will need to use the shared server object, which can be accessed using:
+This framework is used to start and stop a PostgresSQL server programatically, as a background thread to the main executing thread. You'd want to do this so that you can easily bundle a full SQL database with your application, without requiring the user to install a copy of PostgreSQL separately.
+
+==Compiling and using the Framework==
+
+The`PostgresServerKit.framework` is compiled from the XCode project, to produce a universal binary. It compiles postgresql and then embeds it within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target).
+
+To use the framework within your source code, include the header file. For example, here is a 'bare bones' class
+
+ It requires an area of disk for the storage of the data, which is passed as an argument to the method "startWithDataPath". To use this framework, you will need to use the shared server object, which can be accessed using:
 
 {{{
   #import <PostgresServerKit/PostgresServerKit.h>
