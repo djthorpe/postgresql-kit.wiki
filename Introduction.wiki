@@ -14,7 +14,7 @@ I believe everything is suitable for both PowerPC and Intel Macintoshes on Lepoa
 
 ==Other Software==
 
-If CoreData is your thing, you may build on this software, but I would suggest having a look at BaseTen in addition. Here's the Apple page for that:
+If !CoreData is your thing, you may build on this software, but I would suggest having a look at !BaseTen in addition. Here's the Apple page for that:
 
   http://www.apple.com/downloads/macosx/development_tools/baseten.html
 
@@ -29,5 +29,3 @@ The built frameworks should be workable on PowerPC or Intel based machines, for 
 ==Limitations==
 
 This software is in development and as such there are plenty of limitations and probably issues. These are listed on each component page. If you know of any issues or feature requests, please let me know and I may be able to help out.
-
-
