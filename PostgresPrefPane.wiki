@@ -1,0 +1,21 @@
+#summary PostgreSQL server preference pane
+
+The PostgresPrefPane is a preference pane providing a PostgreSQL server and facilities for starting, stopping, backing up and access control. Here is a screenshot of the current PostgresPrefPane preference pane:
+
+http://postgres-kit.googlecode.com/svn/trunk/doc/snapshot.png
+
+==Installation==
+
+You will need an admin user account. To use the preference pane, install it in your /Library/PreferencePanes folder or drag it into the System Preferences application and install for all users. You will need to click the "Install" button and then choose "Start". 
+
+
+==Limitations==
+
+  * Backups work, but are not completed (purging for free space is to be implemented) or tested
+  * It would be good to be able to split backup files into 1GB chunks
+  * Access control needs work. The keychain storage of superuser password needs examined.
+  * Need to be able to edit the pg_hba.conf file using this tab.
+  * The install / uninstall system is a little cludgy. Look into this.
+  * Provide help page, especially with reference to restoring backups
+  * A restart option as well as stop/start options for the server
+  * A warning of user connections on database when stopping or restarting database
