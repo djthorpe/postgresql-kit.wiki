@@ -1,4 +1,5 @@
 #summary PostgreSQL server preference pane
+#sidebar TableOfContents
 
 The !PostgresPrefPane is a preference pane providing a PostgreSQL server and facilities for starting, stopping, backing up and access control. Here is a screenshot of the running application:
 
