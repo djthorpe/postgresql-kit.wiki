@@ -1,15 +1,33 @@
 #summary PostgreSQL server preference pane
 
-The PostgresPrefPane is a preference pane providing a PostgreSQL server and facilities for starting, stopping, backing up and access control. Here is a screenshot of the current PostgresPrefPane preference pane:
+The !PostgresPrefPane is a preference pane providing a PostgreSQL server and facilities for starting, stopping, backing up and access control. Here is a screenshot of the running application:
 
 http://postgres-kit.googlecode.com/svn/trunk/doc/snapshot.png
 
 Mostly, this preference pane is a proof-of-concept of the use of the PostgresServerKit.
 
-
 ==Installation==
 
 You will need an admin user account. To use the preference pane, install it in your /Library/PreferencePanes folder or drag it into the System Preferences application and install for all users. You will need to click the "Install" button and then choose "Start". 
+
+==Internals==
+
+The preference pane is an NSBundle which contains a few binaries, frameworks and resources. The different parts of this tool are as follows:
+
+  * A !PostgresPrefPaneController, which is a subclass of an !NSPreferencePane. This communicates with a 
+     server daemon !PostgresServerApp using distributed object communication.
+
+  * A !PostgresInstallerApp, which is a Foundation tool. This acts as the installer and uninstaller for the 
+     preference pane. It copies a "launchd" property list and loads/unloads when requested. It uses "setuid"
+     for doing the loading and unloading, but not sure this works entirely correctly at the moment.
+
+  * A !PostgresServerApp, which is always running. It communicates with the preference pane controller for
+     starting, stopping, determining the status of and backing up the PostgreSQL server.
+
+  * The PostgresServerKit is embedded in the bundle, and is used by !PostgresServerApp.
+
+  * The PostgresClientKit s embedded in the bundle, and is used by !PostgresServerApp for updating the
+     superuser password. It's possible this is overkill and "psql" should be used instead.
 
 
 ==Limitations==
