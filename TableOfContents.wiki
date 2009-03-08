@@ -1,5 +1,4 @@
-
 * [Introduction]
-* [PostgresClientKit]
-* [PostgresServerKit]
-* [PostgresPrefPane]
+  * [PostgresClientKit]
+  * [PostgresServerKit]
+  * [PostgresPrefPane]
