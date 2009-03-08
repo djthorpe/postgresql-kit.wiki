@@ -14,15 +14,11 @@ You will need an admin user account. To use the preference pane, install it in y
 
 The preference pane is an NSBundle which contains a few binaries, frameworks and resources. The different parts of this tool are as follows:
 
-  * A !PostgresPrefPaneController, which is a subclass of an !NSPreferencePane. This communicates with a 
-     server daemon !PostgresServerApp using distributed object communication.
+  * A !PostgresPrefPaneController, which is a subclass of an !NSPreferencePane. This communicates with a server daemon !PostgresServerApp using distributed object communication.
 
-  * A !PostgresInstallerApp, which is a Foundation tool. This acts as the installer and uninstaller for the 
-     preference pane. It copies a "launchd" property list and loads/unloads when requested. It uses "setuid"
-     for doing the loading and unloading, but not sure this works entirely correctly at the moment.
+  * A !PostgresInstallerApp, which is a Foundation tool. This acts as the installer and uninstaller for the preference pane. It copies a "launchd" property list and loads/unloads when requested. It uses "setuid" for doing the loading and unloading, but not sure this works entirely correctly at the moment.
 
-  * A !PostgresServerApp, which is always running. It communicates with the preference pane controller for
-     starting, stopping, determining the status of and backing up the PostgreSQL server.
+  * A !PostgresServerApp, which is always running. It communicates with the preference pane controller for starting, stopping, determining the status of and backing up the PostgreSQL server.
 
   * The PostgresServerKit is embedded in the bundle, and is used by !PostgresServerApp.
 
