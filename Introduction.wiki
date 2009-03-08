@@ -5,10 +5,10 @@ This set of frameworks and test applications provides a kit of frameworks and to
 
 The code provided will compile to the following products:
 
-  1. A universal binary compiled version of PostgreSQL (version 8.2.5 is currently supported)
-  2. A PostgresServerKit framework which is set up for embedding in your own projects
-  3. A PostgresClientKit framework which is set up for embedding in your own projects
-  4. A PostgresPrefPane preference pane which provides a click-to-install preference pane for a PostgreSQL server.
+   # A universal binary compiled version of PostgreSQL (version 8.2.5 is currently supported)
+   # A PostgresServerKit framework which is set up for embedding in your own projects
+   # A PostgresClientKit framework which is set up for embedding in your own projects
+   # A PostgresPrefPane preference pane which provides a click-to-install preference pane for a PostgreSQL server.
   
 I believe everything is suitable for both PowerPC and Intel Macintoshes on Lepoard (Mac OS X 10.5) but may not be suitable for 64-bit operation yet.
 
@@ -29,7 +29,5 @@ The built frameworks should be workable on PowerPC or Intel based machines, for 
 ==Limitations==
 
 This software is in development and as such there are plenty of limitations and probably issues. These are listed on each component page. If you know of any issues or feature requests, please let me know and I may be able to help out.
-
-
 
 
