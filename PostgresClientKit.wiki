@@ -1,11 +1,8 @@
 #summary Framework for connecting to PostgreSQL servers
 
-=PostgresClientKit Framework=
-===========================
+This framework is use for communication with a postgres server. It supports conversion of data types from postgres types to NSObject types. The following types are currently supported (I think):
 
-This framework is use for communication with a postgres server. It supports conversion of data types from postgres types to NSObject
-types. The following types are currently supported (I think):
-
+{{{
 bool        NSNumber     Boolean value
 bytea       NSData       Data up to 4GB in size
 char        NSString     Fixed length character data in UTF8
@@ -19,6 +16,7 @@ varchar     NSString     Fixed length character data in UTF8
 date        NSDate       Dates
 timestamp   NSDate       Date and time in UTC 
 timestamptz NSDate       Date and time with timezone
+}}}
 
 Any cell which is NULL will be converted to the [NSNull null] value.
 
@@ -26,9 +24,11 @@ Connection pooling will be supported, so that it's possible to execute a command
 
 To execute a command using a connection in the pool, you need to grab a pooled connection. This will return an integer (0 being the main connection, 1 upwards being the pooled connections):
 
+{{{
 NSInteger thePooledConnection = [theConnection pooledConnection];
 FLXPostgresResult* theResult = [theConnection execute:statement withConnection:thePooledConnection];
 [thePooledConnection release];
+}}}
 
 Make sure you release the pooled connection when you've finished with it, as there is no mechanism for
 Additional postgres types will be supported soon....
