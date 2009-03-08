@@ -11,6 +11,7 @@ You will need an admin user account. To use the preference pane, install it in y
 
 ==Limitations==
 
+  * When installing, need to check to ensure pref pane is installed system-wide
   * Backups work, but are not completed (purging for free space is to be implemented) or tested
   * It would be good to be able to split backup files into 1GB chunks
   * Access control needs work. The keychain storage of superuser password needs examined.
