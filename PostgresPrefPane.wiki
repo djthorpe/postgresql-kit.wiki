@@ -22,8 +22,7 @@ The preference pane is an NSBundle which contains a few binaries, frameworks and
 
   * The PostgresServerKit is embedded in the bundle, and is used by !PostgresServerApp.
 
-  * The PostgresClientKit s embedded in the bundle, and is used by !PostgresServerApp for updating the
-     superuser password. It's possible this is overkill and "psql" should be used instead.
+  * The PostgresClientKit s embedded in the bundle, and is used by !PostgresServerApp for updating the superuser password. It's possible this is overkill and "psql" should be used instead.
 
 
 ==Limitations==
