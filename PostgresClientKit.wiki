@@ -1,4 +1,5 @@
 #summary Framework for connecting to PostgreSQL servers
+#sidebar TableOfContents
 
 This framework is use for communication with a postgres server. It supports conversion of data types from postgres types to NSObject types. The following types are currently supported (I think):
 
