@@ -18,6 +18,14 @@ If !CoreData is your thing, you may build on this software, but I would suggest 
 
   http://www.apple.com/downloads/macosx/development_tools/baseten.html
 
+There is a set of tools for PostgreSQL on a Mac here:
+
+  http://www.postgresqlformac.com/
+
+There is also a binary installation for PostgreSQL here:
+
+  http://www.postgresql.org/download/macosx
+
 There are a number of other PostgreSQL-cocoa bindings on the internet, but pretty much all the alternatives seem to be relatively old and perhaps not maintained.
 
 ==Compiling==
