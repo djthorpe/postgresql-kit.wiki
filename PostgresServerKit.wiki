@@ -5,18 +5,57 @@ This framework is used to start and stop a PostgresSQL server programatically, a
 
 ==Compiling and using the Framework==
 
-The`PostgresServerKit.framework` is compiled from the XCode project, to produce a universal binary. It compiles postgresql and then embeds it within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target).
+The `PostgresServerKit.framework` is compiled from the XCode project, to produce a universal binary. It compiles postgresql and then embeds it within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
 
-To use the framework within your source code, include the header file. For example, here is a 'bare bones' class
-
- It requires an area of disk for the storage of the data, which is passed as an argument to the method "startWithDataPath". To use this framework, you will need to use the shared server object, which can be accessed using:
+To use the framework within your source code, include the header file and control the server instance through the `FLXServer` class:
 
 {{{
-  #import <PostgresServerKit/PostgresServerKit.h>
+#import <PostgresServerKit/PostgresServerKit.h>
 
+int main(int argc, char** argv) {
+  NSAutoreleasePool* pool = [[NSAutoreleasePool alloc] init];
   FLXServer* theServer = [FLXServer sharedServer];
+
+  // do things with server here
+
+  [pool release];
+  return 0;
+}
+
 }}}
 
-You can set the hostname and port of the server before you start it. If you do not set the hostname, it will default to socket-based communication only on the local server. If you set the hostname, it will create a TCP/IP socket for communication.
+===Starting the server===
 
-You start and stop the server using [theServer startWithDataPath] and [theServer stop]. You should set a delegate as both starting and stopping is done in the background, and you will want to receive messages on what is going on. As the state changes of the server, the delegate method serverStateDidChange is called. You can then programmatically determine if the server is ready to accept client connections using the method [sharedServer isRunning].
+The server requires an area of disk for the storage of the data, which is passed as an argument to the method "startWithDataPath". There are two modes of operation for the server:
+
+  * Using socket-based communication, which allows any application on your local computer to access the server
+
+  * Using network-based communication, which allows any network-connected host to access the server
+
+You should always set the 'port' for the server before starting, irrespective of the mode of operation you are using (the port is used by socket-based communication too). The default port is 5432.
+
+If you wish to do network-based communication, you can set the hostname before you start it. In this mode, the server also registers itself with Bonjour to ensure easy discovery by remote clients on your local network.
+
+Here's an example of socket-based communication:
+
+{{{
+-(BOOL)startServerWithDataPath:(NSString* )theDataPath {
+  [[FLXServer sharedServer] setPort:9001];
+  return [[FLXServer sharedServer] startWithDataPath:theDataPath];
+}
+
+-(void)stopServer {
+  [[[FLXServer sharedServer] stop];
+}}}
+
+...and here's the way to start the server with network-based communication:
+
+{{{
+-(BOOL)startServerWithDataPath:(NSString* )theDataPath {
+  [[FLXServer sharedServer] setPort:9001];
+  [[FLXServer sharedServer] setHostname:@"*"];
+  return [[FLXServer sharedServer] startWithDataPath:theDataPath];
+}
+}}}
+
+You should set a delegate as both starting and stopping is done in the background, and you will want to receive messages on what is going on. As the state changes of the server, the delegate method serverStateDidChange is called. You can then programmatically determine if the server is ready to accept client connections using the method [sharedServer isRunning].
