@@ -32,7 +32,7 @@ There are a number of other PostgreSQL-cocoa bindings on the internet, but prett
 
 There are several targets in the XCode project. You'll need to build the "Build Everything Useful!" target to compile everything at once. You will end up with two frameworks and a preference pane in the Products directory. During compilation, postgresql-8.2.5.tar is uncompressed and compiled. The project makes some adjustments for universal compilation before building. If you don't do this step first the other targets will not build. The tar file is uncompressed to ${DERIVED_SOURCES_DIR}. The build is performed and the results of the build are placed in ${BUILT_PRODUCTS_DIR}. A link to the current binaries is made from "postgres-current".
 
-The built frameworks should be workable on PowerPC or Intel based machines, for Lepoard 10.5. I haven't tested these for 64-bit, there are a number of places where this could be troublesome however. If you know of any troublesome areas, please let me know.
+The built frameworks should be workable on PowerPC or Intel based machines, for Lepoard 10.5. I haven't tested these for 64-bit, there are a number of places where there is potential trouble.
 
 ==Limitations==
 
