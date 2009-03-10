@@ -1,7 +1,17 @@
 #summary Framework for connecting to and querying PostgreSQL servers
 #sidebar TableOfContents
 
-This framework is use for communication with a postgres server. It supports conversion of data types from postgres types to NSObject types. The following types are currently supported (I think):
+This framework is use for communication with a postgreSQL server from your cocoa-based application. It uses the PostgreSQL library `libpq` to do most of the work, but also provides a bridge between PostgreSQL data types and NSObject data types (see below for what is supported).
+
+ 
+
+
+
+===Notes===
+
+Please ignore the notes below!
+
+ It supports conversion of data types from postgres types to NSObject types. The following types are currently supported (I think):
 
 {{{
 bool        NSNumber     Boolean value
