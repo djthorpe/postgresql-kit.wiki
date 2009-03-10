@@ -1,4 +1,4 @@
-#summary Framework for programmatically providing a PostgreSQL server
+#summary Framework for programmatically running a PostgreSQL server
 #sidebar TableOfContents
 
 This framework is used to start and stop a PostgresSQL server programatically, as a background thread to the main executing thread. You'd want to do this so that you can easily bundle a full SQL database with your application, without requiring the user to install a copy of PostgreSQL separately.
