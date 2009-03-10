@@ -133,7 +133,7 @@ Additional messages from the backup process are sent to the delegate using the m
 
 ===Examples===
 
-There are two examples of embedding a server in the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is '!EmbeddedServer' which is much simpler.
+There are two examples of embedding a server in the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is '!EmbeddedServer' which is much simpler. For more information on the methods implemented by FLXServer, please see the header file `FLXServer.h`.
 
 ===Limitations===
 
