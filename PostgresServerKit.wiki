@@ -95,3 +95,47 @@ The following methods provide information on the server:
 ===Implementing a delegate===
 
 You should set a delegate as both starting and stopping is done in the background, and you will want to receive messages on what is going on. As the state of the server changes, the delegate method serverStateDidChange is called. You can then programmatically determine if the server is ready to accept client connections using the method `[[FLXServer sharedServer] isRunning]`.
+
+The methods you may want to implement are:
+
+{{{
+@interface NSObject (FLXServerDelegate)
+-(void)serverMessage:(NSString* )theMessage;
+-(void)serverStateDidChange:(NSString* )theMessage;
+@end
+}}}
+
+Use the method `[[FLXServer sharedServer] setDelegate]` to actually set the delegate.
+
+===Access control===
+
+By default, the server is available to all locally running processes and/or all remote clients, depending on whether the hostname is set. In addition, any local user is 'trusted' without requiring password. Access control will need to be implemented to ensure that access to the server instance is secured. This will be available in a future release.
+
+===Performing backups===
+
+You can perform backups of server data in foreground or background, but you will need to reserve enough space for the backup beforehand. Presently, the backup files are compressed in *gzip* format as one large file. In the future, it's likely that the backup system may split the data into 1GB chunks. There is no need to stop the server to perform the backup.
+
+The two methods for performing backups are `[[FLXServer sharedServer] backupToFolderPath:superPassword:]` and `[[FLXServer sharedServer] backupInBackgroundToFolderPath:superPassword:]`. The former method returns the path to the backup file, and the latter method returns a boolean value indicating the successful initiation of the backup. Filenames for the backups are auto-generated, and usually end with a `.sql.gz` suffix.
+
+The delegate method `backupStateDidChange:` is called when the backup begins and ends. The state of the backup process can be determined using the `[[FLXServer sharedServer] backupState]` and `[[FLXServer sharedServer] backupStateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
+
+ * `FLXBackupStateIdle` - Backup is not running
+ * `FLXBackupStateRunning` - Backup is in progress
+ * `FLXBackupStateError` - Backup did not complete successfully and is aborted
+
+===Examples===
+
+There are two examples of embedding a server in the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is 'EmbeddedServer' which is much simpler.
+
+===Limitations===
+
+There are some limitations and future enhancements. Let me know what's important to you and I will take a look.
+
+ * No restart method
+ * Need to look at how to implement things like max_connections, etc
+ * Shared memory issues? Are there any, especially as max_connections becomes configurable
+ * Split backups into smaller pieces (1GB files)
+ * Access control
+ * SSL connections
+ * Clustering and master/slave configurations
+ * Report back information on performance, or is that a client task?
