@@ -58,7 +58,22 @@ Here's an example of socket-based communication:
 }
 }}}
 
-As well as setting the hostname as "*" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to.
+As well as setting the hostname as "`*`" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to.
+
+When you send a start or stop message to the shared server object, the actual starting and stopping is done in the background, and a state variable is maintained. The `startWithDataPath` and `stop` methods return a boolean success condition based on whether it's actually possible to initiate performing the operation.
+
+The state of the server can be determined using the `[[FLXServer sharedServer] state]` and `[[FLXServer sharedServer] stateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
+
+ * `FLXServerStateUnknown` - State of the server is unknown, but treat this as meaning 'stopped'
+ * `FLXServerStateAlreadyRunning` - Attempt made to start server, but already running. Treat as meaning 'started'
+ * `FLXServerStateIgnition` - The first phase of starting the server has been reached
+ * `FLXServerStateInitializing` - Server is being initialized for the first time (data directory is being populated) during startup
+ * `FLXServerStateStarting` - Server is starting up
+ * `FLXServerStateStartingError` - Server was being started up, but an error occured. Treat as meaning 'stopped'.
+ * `FLXServerStateStarted` - Server has been started up and is now ready to accept connections
+ * `FLXServerStateStopping` - Server is being stopped
+ * `FLXServerStateStopped` - Server has been stopped
+
 
 ===Returning information about the server===
 
