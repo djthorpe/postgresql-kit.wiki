@@ -119,9 +119,11 @@ The two methods for performing backups are `[[FLXServer sharedServer] backupToFo
 
 The delegate method `backupStateDidChange:` is called when the backup begins and ends:
 
+{{{
 @interface NSObject (FLXServerDelegate)
 -(void)backupStateDidChange:(NSString* )theMessage;
 @end
+}}}
 
 The state of the backup process can be determined using the `[[FLXServer sharedServer] backupState]` and `[[FLXServer sharedServer] backupStateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
 
@@ -129,11 +131,11 @@ The state of the backup process can be determined using the `[[FLXServer sharedS
  * `FLXBackupStateRunning` - Backup is in progress
  * `FLXBackupStateError` - Backup did not complete successfully and is aborted
 
-Additional messages from the backup process are sent to the delegate using the method `serverMessage`, although perhaps it should be `backupMessage`?
+Additional messages from the backup process are sent to the delegate using the method `serverMessage`.
 
 ===Examples===
 
-There are two examples of embedding a server in the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is '!EmbeddedServer' which is much simpler. For more information on the methods implemented by FLXServer, please see the header file `FLXServer.h`.
+There are two examples of embedding a server, which re part of the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is '!EmbeddedServer' which is much simpler. For more information on the methods implemented by FLXServer, please see the header file `FLXServer.h`.
 
 ===Limitations===
 
