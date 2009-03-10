@@ -117,15 +117,23 @@ You can perform backups of server data in foreground or background, but you will
 
 The two methods for performing backups are `[[FLXServer sharedServer] backupToFolderPath:superPassword:]` and `[[FLXServer sharedServer] backupInBackgroundToFolderPath:superPassword:]`. The former method returns the path to the backup file, and the latter method returns a boolean value indicating the successful initiation of the backup. Filenames for the backups are auto-generated, and usually end with a `.sql.gz` suffix.
 
-The delegate method `backupStateDidChange:` is called when the backup begins and ends. The state of the backup process can be determined using the `[[FLXServer sharedServer] backupState]` and `[[FLXServer sharedServer] backupStateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
+The delegate method `backupStateDidChange:` is called when the backup begins and ends:
+
+@interface NSObject (FLXServerDelegate)
+-(void)backupStateDidChange:(NSString* )theMessage;
+@end
+
+The state of the backup process can be determined using the `[[FLXServer sharedServer] backupState]` and `[[FLXServer sharedServer] backupStateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
 
  * `FLXBackupStateIdle` - Backup is not running
  * `FLXBackupStateRunning` - Backup is in progress
  * `FLXBackupStateError` - Backup did not complete successfully and is aborted
 
+Additional messages from the backup process are sent to the delegate using the method `serverMessage`, although perhaps it should be `backupMessage`?
+
 ===Examples===
 
-There are two examples of embedding a server in the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is 'EmbeddedServer' which is much simpler.
+There are two examples of embedding a server in the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is '!EmbeddedServer' which is much simpler.
 
 ===Limitations===
 
