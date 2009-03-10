@@ -32,14 +32,14 @@ int main(int argc, char** argv) {
 }
 
 }}}
- 
+
+===Executing SQL commands===
 
 
-===Notes===
 
-Please ignore the notes below!
+===Supported Data types===
 
- It supports conversion of data types from postgres types to NSObject types. The following types are currently supported (I think):
+*This section to be rewritten* It supports conversion of data types from postgres types to NSObject types. The following types are currently supported (I think):
 
 {{{
 bool        NSNumber     Boolean value
@@ -59,6 +59,14 @@ timestamptz NSDate       Date and time with timezone
 
 Any cell which is NULL will be converted to the [NSNull null] value.
 
+
+===Notes===
+
+Please ignore the notes below!
+
+
+
+
 Connection pooling will be supported, so that it's possible to execute a command from a connection in a pool, rather than from the main connection. All the connections will have the same attributes (port, hostname, database) as the main connection. When you perform a connection, disconnect or reset, the pool will be destroyed.
 
 To execute a command using a connection in the pool, you need to grab a pooled connection. This will return an integer (0 being the main connection, 1 upwards being the pooled connections):
@@ -71,3 +79,15 @@ FLXPostgresResult* theResult = [theConnection execute:statement withConnection:t
 
 Make sure you release the pooled connection when you've finished with it, as there is no mechanism for
 Additional postgres types will be supported soon....
+
+===Limitations===
+
+  * Support for multi-threading through connection pooling
+  * Support for prepared statements
+  * Support for SSL connections and MD5 authentication
+  * Support for listen and notify?
+  * Asyncronous operation
+  * Large object interface?
+  * CoreData-like interface
+  * Unit tests
+  * Examples
