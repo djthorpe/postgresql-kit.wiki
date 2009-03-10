@@ -58,4 +58,25 @@ Here's an example of socket-based communication:
 }
 }}}
 
-You should set a delegate as both starting and stopping is done in the background, and you will want to receive messages on what is going on. As the state changes of the server, the delegate method serverStateDidChange is called. You can then programmatically determine if the server is ready to accept client connections using the method [sharedServer isRunning].
+As well as setting the hostname as "*" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to.
+
+===Returning information about the server===
+
+The following methods provide information on the server:
+
+ * `[[FLXServer sharedServer] dataPath]` - returns the location of the server data. The data is stored under a subdirectory 'data' of this path.
+
+ * `[[FLXServer sharedServer] hostname]` - currently bound network port, or nil if the server is socket-based only.
+
+ * `[[FLXServer sharedServer] hostname]` - the version of the running server, as a string
+
+ * `[[FLXServer sharedServer] port]` - the network port the server is running on
+
+ * `[FLXServer defaultPort]` - the default postgresql port, which is usually 5432
+
+ * `[FLXServer superUsername]` - the name used as superuser for the database, which is usually postgresql
+
+
+===Implementing a delegate===
+
+You should set a delegate as both starting and stopping is done in the background, and you will want to receive messages on what is going on. As the state of the server changes, the delegate method serverStateDidChange is called. You can then programmatically determine if the server is ready to accept client connections using the method `[[FLXServer sharedServer] isRunning]`.
