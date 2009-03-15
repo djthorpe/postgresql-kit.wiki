@@ -7,14 +7,14 @@ This framework is used to start and stop a PostgresSQL server programatically, a
 
 The `PostgresServerKit.framework` is compiled from the XCode project, to produce a universal binary. It compiles postgresql and then embeds it within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
 
-To use the framework within your source code, include the header file and control the server instance through the `FLXServer` class:
+To use the framework within your source code, include the header file and control the server instance through the `FLXPostgresServer` class:
 
 {{{
 #import <PostgresServerKit/PostgresServerKit.h>
 
 int main(int argc, char** argv) {
   NSAutoreleasePool* pool = [[NSAutoreleasePool alloc] init];
-  FLXServer* theServer = [FLXServer sharedServer];
+  FLXPostgresServer* theServer = [FLXPostgresServer sharedServer];
 
   // do things with server here
 
@@ -40,21 +40,21 @@ Here's an example of socket-based communication:
 
 {{{
 -(BOOL)startServerWithDataPath:(NSString* )theDataPath {
-  [[FLXServer sharedServer] setPort:9001];
-  return [[FLXServer sharedServer] startWithDataPath:theDataPath];
+  [[FLXPostgresServer sharedServer] setPort:9001];
+  return [[FLXPostgresServer sharedServer] startWithDataPath:theDataPath];
 }
 
 -(void)stopServer {
-  [[[FLXServer sharedServer] stop];
+  [[[FLXPostgresServer sharedServer] stop];
 }}}
 
 ...and here's the way to start the server with network-based communication:
 
 {{{
 -(BOOL)startServerWithDataPath:(NSString* )theDataPath {
-  [[FLXServer sharedServer] setPort:9001];
-  [[FLXServer sharedServer] setHostname:@"*"];
-  return [[FLXServer sharedServer] startWithDataPath:theDataPath];
+  [[FLXPostgresServer sharedServer] setPort:9001];
+  [[FLXPostgresServer sharedServer] setHostname:@"*"];
+  return [[FLXPostgresServer sharedServer] startWithDataPath:theDataPath];
 }
 }}}
 
@@ -62,7 +62,7 @@ As well as setting the hostname as "`*`" (which binds the server to every networ
 
 When you send a start or stop message to the shared server object, the actual starting and stopping is done in the background, and a state variable is maintained. The `startWithDataPath` and `stop` methods return a boolean success condition based on whether it's actually possible to initiate performing the operation.
 
-The state of the server can be determined using the `[[FLXServer sharedServer] state]` and `[[FLXServer sharedServer] stateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
+The state of the server can be determined using the `[[FLXPostgresServer sharedServer] state]` and `[[FLXPostgresServer sharedServer] stateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
 
  * `FLXServerStateUnknown` - State of the server is unknown, but treat this as meaning 'stopped'
  * `FLXServerStateAlreadyRunning` - Attempt made to start server, but already running. Treat as meaning 'started'
@@ -79,22 +79,22 @@ The state of the server can be determined using the `[[FLXServer sharedServer] s
 
 The following methods provide information on the server:
 
- * `[[FLXServer sharedServer] dataPath]` - returns the location of the server data. The data is stored under a subdirectory 'data' of this path.
+ * `[[FLXPostgresServer sharedServer] dataPath]` - returns the location of the server data. The data is stored under a subdirectory 'data' of this path.
 
- * `[[FLXServer sharedServer] hostname]` - currently bound network port, or nil if the server is socket-based only.
+ * `[[FLXPostgresServer sharedServer] hostname]` - currently bound network port, or nil if the server is socket-based only.
 
- * `[[FLXServer sharedServer] hostname]` - the version of the running server, as a string
+ * `[[FLXPostgresServer sharedServer] hostname]` - the version of the running server, as a string
 
- * `[[FLXServer sharedServer] port]` - the network port the server is running on
+ * `[[FLXPostgresServer sharedServer] port]` - the network port the server is running on
 
- * `[FLXServer defaultPort]` - the default postgresql port, which is usually 5432
+ * `[FLXPostgresServer defaultPort]` - the default postgresql port, which is usually 5432
 
- * `[FLXServer superUsername]` - the name used as superuser for the database, which is usually postgresql
+ * `[FLXPostgresServer superUsername]` - the name used as superuser for the database, which is usually postgresql
 
 
 ===Implementing a delegate===
 
-You should set a delegate as both starting and stopping is done in the background, and you will want to receive messages on what is going on. As the state of the server changes, the delegate method serverStateDidChange is called. You can then programmatically determine if the server is ready to accept client connections using the method `[[FLXServer sharedServer] isRunning]`.
+You should set a delegate as both starting and stopping is done in the background, and you will want to receive messages on what is going on. As the state of the server changes, the delegate method serverStateDidChange is called. You can then programmatically determine if the server is ready to accept client connections using the method `[[FLXPostgresServer sharedServer] isRunning]`.
 
 The methods you may want to implement are:
 
@@ -105,7 +105,7 @@ The methods you may want to implement are:
 @end
 }}}
 
-Use the method `[[FLXServer sharedServer] setDelegate]` to actually set the delegate.
+Use the method `[[FLXPostgresServer sharedServer] setDelegate]` to actually set the delegate.
 
 ===Access control===
 
@@ -115,7 +115,7 @@ By default, the server is available to all locally running processes and/or all 
 
 You can perform backups of server data in foreground or background, but you will need to reserve enough space for the backup beforehand. Presently, the backup files are compressed in *gzip* format as one large file. In the future, it's likely that the backup system may split the data into 1GB chunks. There is no need to stop the server to perform the backup.
 
-The two methods for performing backups are `[[FLXServer sharedServer] backupToFolderPath:superPassword:]` and `[[FLXServer sharedServer] backupInBackgroundToFolderPath:superPassword:]`. The former method returns the path to the backup file, and the latter method returns a boolean value indicating the successful initiation of the backup. Filenames for the backups are auto-generated, and usually end with a `.sql.gz` suffix.
+The two methods for performing backups are `[[FLXPostgresServer sharedServer] backupToFolderPath:superPassword:]` and `[[FLXPostgresServer sharedServer] backupInBackgroundToFolderPath:superPassword:]`. The former method returns the path to the backup file, and the latter method returns a boolean value indicating the successful initiation of the backup. Filenames for the backups are auto-generated, and usually end with a `.sql.gz` suffix.
 
 The delegate method `backupStateDidChange:` is called when the backup begins and ends:
 
@@ -125,7 +125,7 @@ The delegate method `backupStateDidChange:` is called when the backup begins and
 @end
 }}}
 
-The state of the backup process can be determined using the `[[FLXServer sharedServer] backupState]` and `[[FLXServer sharedServer] backupStateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
+The state of the backup process can be determined using the `[[FLXPostgresServer sharedServer] backupState]` and `[[FLXPostgresServer sharedServer] backupStateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
 
  * `FLXBackupStateIdle` - Backup is not running
  * `FLXBackupStateRunning` - Backup is in progress
@@ -135,7 +135,7 @@ Additional messages from the backup process are sent to the delegate using the m
 
 ===Examples===
 
-There are two examples of embedding a server, which re part of the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is '!EmbeddedServer' which is much simpler. For more information on the methods implemented by FLXServer, please see the header file `FLXServer.h`.
+There are two examples of embedding a server, which re part of the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is '!EmbeddedServer' which is much simpler. For more information on the methods implemented by FLXPostgresServer, please see the header file `FLXPostgresServer.h`.
 
 ===Limitations===
 
