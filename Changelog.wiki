@@ -1,4 +1,5 @@
 #summary Changes to PostgresKit
+#sidebar TableOfContents
 
 ==March 15 2009==
 
