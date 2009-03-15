@@ -1,0 +1,9 @@
+#summary Changes to PostgresKit
+
+==March 15 2009==
+
+Tagged 'alpha003' in the repository and uploaded a new .dmg file which includes the frameworks and testing applications. In this version:
+
+  * Renamed FLXServer or FLXPostgresServer
+  * Working on binary type support for PostgresClientKit
+  * Completed 'EmbeddedServer' example application
