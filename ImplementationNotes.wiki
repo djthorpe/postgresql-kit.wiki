@@ -31,13 +31,14 @@ if([[self connection] schema:schemaName containsModelWithKey:[model key]]==NO) {
   [[self connection] schema:schemaName updateModel:model toVersion:version];
 }
 
+}}}
+
 The model files might be some sort of XML, which includes tables, indexes, views and triggers.
 
 Each model will have a distinguishing 'key' and incremental version number.
 
 When updating, we can simply replace views & triggers but might need to do some sort of altering for tables and indexes.
 
-}}}
 
 You can then map each model table or view onto an Objective-C class, somehow. There are methods to fetch objects and arrays from the database, or to save them back again.
 
