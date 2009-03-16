@@ -1,3 +1,44 @@
 #summary Random Notes
 
-== PostgresKit ==
+== PostgresClientKit ==
+
+*Connection Pooling*
+
+Connection pooling will be supported, so that it's possible to execute a command from a connection in a pool, rather than from the main connection. All the connections will have the same attributes (port, hostname, database) as the main connection. When you perform a connection, disconnect or reset, the pool will be destroyed.
+
+To execute a command using a connection in the pool, you need to grab a pooled connection. This will return an integer (0 being the main connection, 1 upwards being the pooled connections):
+
+{{{
+NSInteger thePooledConnection = [theConnection pooledConnection];
+FLXPostgresResult* theResult = [theConnection execute:statement withConnection:thePooledConnection];
+[thePooledConnection release];
+}}}
+
+Make sure you release the pooled connection when you've finished with it, as there is no mechanism for
+Additional postgres types will be supported soon....
+
+*Data Models*
+
+Will have some sort of data model system for creating & upgrading data models.
+
+{{{
+
+FLXPostgresDataModel* model = [FLXPostgresDataModel modelFromFile:(NSString* )theFile]
+
+if([[self connection] schema:schemaName containsModelWithKey:[model key]]==NO) {
+  [[self connection] schema:schemaName createModel:model toVersion:version];
+} else {
+  [[self connection] schema:schemaName updateModel:model toVersion:version];
+}
+
+The model files might be some sort of XML, which includes tables, indexes, views and triggers.
+
+Each model will have a distinguishing 'key' and incremental version number.
+
+When updating, we can simply replace views & triggers but might need to do some sort of altering for tables and indexes.
+
+}}}
+
+You can then map each model table or view onto an Objective-C class, somehow. There are methods to fetch objects and arrays from the database, or to save them back again.
+
+Each object and array has an incrementing 'serial' which determines when an object has changed. In this way it's possible to determine when objects have changed in the database, which allows objects and arrays to be reloaded.
