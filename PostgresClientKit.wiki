@@ -3,6 +3,8 @@
 
 This framework is use for communication with a PostgreSQL server from your cocoa-based application. It uses the PostgreSQL library `libpq` to do most of the work, but also provides a bridge between PostgreSQL data types and NSObject data types (see below for what is supported).
 
+*This framework is currently in development*
+
 ==Compiling and using the Framework==
 
 The `PostgresClientKit.framework` is compiled from the XCode project, to produce a universal binary. It embeds the PostgreSQL libraries within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
