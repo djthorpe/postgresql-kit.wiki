@@ -11,10 +11,18 @@ To execute a command using a connection in the pool, you need to grab a pooled c
 {{{
 NSInteger thePooledConnection = [theConnection pooledConnection];
 FLXPostgresResult* theResult = [theConnection execute:statement withConnection:thePooledConnection];
-[thePooledConnection release];
+...etc...
 }}}
 
 This can then be mapped onto particular threads, so that [NSThread mainThread] is linked to connection 0, and then further threads can be registered / deregistered against connection numbers. What happens if a particular thread does not use it's connection in a while? I assume the connection gets dropped at the server end.
+
+{{{
+
+   NSInteger thePooledConnection = [theResult registerThread];
+   ...etc...
+    [theResult unregisterThread];
+
+}}}
 
 
 *Data Models*
