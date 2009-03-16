@@ -57,7 +57,7 @@ timestamp   NSDate       Date and time in UTC
 timestamptz NSDate       Date and time with timezone
 }}}
 
-Any cell which is NULL will be converted to the [NSNull null] value. Any cell which has an unsupported data type is returned as an NSData object.
+Any cell which is NULL will be converted to the `[NSNull null]` value. Any cell which has an unsupported data type is returned as an NSData object.
 
 ===Limitations===
 
