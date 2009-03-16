@@ -35,7 +35,22 @@ int main(int argc, char** argv) {
 
 ===Executing SQL commands===
 
+You can execute SQL commands using either of these methods:
 
+{{{
+-(FLXPostgresResult* )execute:(NSString* )theQuery;
+-(FLXPostgresResult* )execute:(NSString* )theQuery values:(NSArray* )theValues types:(NSArray* )theTypes;
+}}}
+
+The former method is suitable when you don't want to pass any parameters, and the latter when you have a set of objects to pass. For example,
+
+{{{
+   @try {
+     [[self client] execute:@"CREATE DATABASE test"];
+   } @catch(NSException* theException) {
+     // handle error
+   }
+}}}
 
 ===Supported Data types===
 
