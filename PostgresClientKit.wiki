@@ -37,18 +37,20 @@ int main(int argc, char** argv) {
 
 ===Executing SQL commands===
 
-You can execute SQL commands using either of these methods:
+You can execute simple SQL commands using the `execute` method and transform NSObject objects into quoted strings using the `quote` method:
 
 {{{
 -(FLXPostgresResult* )execute:(NSString* )theQuery;
--(FLXPostgresResult* )execute:(NSString* )theQuery values:(NSArray* )theValues types:(NSArray* )theTypes;
+-(FLXPostgresResult* )executeWithFormat:(NSString* )theFormat,...;
 }}}
 
-The former method is suitable when you don't want to pass any parameters, and the latter when you have a set of objects to pass. For example,
+The former method invokes the `quote` method for each passed object....
 
 {{{
+   NSString* theName = ...;
    @try {
-     [[self client] execute:@"CREATE DATABASE test"];
+     [[self client] execute:@"CREATE TABLE test (name VACHAR(80)"];
+     [[self client] executeWithFormat:@"INSERT INTO test VALUES (%@)",theName];
    } @catch(NSException* theException) {
      // handle error
    }
