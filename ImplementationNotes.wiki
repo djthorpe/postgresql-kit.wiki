@@ -18,19 +18,19 @@ Execution of SQL statements which uses quoting:
 
 Here, the additional arguments can be a supported object type %@ or an integer, etc. as per normal format rules. If using an object type, they are quoted.
 
-* NSNumber bool - might objCType be bool or integer?
-* NSNumber float - float4
-* NSNumber double - float8
-* NSNumber short - int2
-* NSNumber int - int4
-* NSNumber integer - int4
-* NSNumber long - int8
+ * NSNumber bool - might objCType be bool or integer?
+ * NSNumber float - float4
+ * NSNumber double - float8
+ * NSNumber short - int2
+ * NSNumber int - int4
+ * NSNumber integer - int4
+ * NSNumber long - int8
 
 what do we do with unsigned types?
 
-* NSString - text, char or varchar. What do we do about encodings?
-* NSData - bytea
-* NSCalendarDate / NSDate - date, timestamp, datetime, etc - not sure how this works yet
+ * NSString - text, char or varchar. What do we do about encodings?
+ * NSData - bytea
+ * NSCalendarDate / NSDate - date, timestamp, datetime, etc - not sure how this works yet
 
 we need additional types for IP addresses, Intervals, GIS data, Numeric, Decimals, etc. What about arrays?
 
@@ -52,6 +52,11 @@ Let's do some benchmarking to see which of these forms is most suitable. There's
 {{{
 -(NSString* )quote:(NSObject* )theObject;
 }}}
+
+*Notify*
+
+*Non-blocking query processing*
+
 
 ===Supported Data types===
 
