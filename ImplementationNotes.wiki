@@ -2,6 +2,79 @@
 
 == PostgresClientKit ==
 
+*Executing SQL commands*
+
+Simple execution of SQL statements, returns a results object:
+
+{{{
+-(FLXPostgresResult* )executeWithQuery:(NSString* )theQuery;
+}}}
+
+Execution of SQL statements which uses quoting:
+
+{{{
+-(FLXPostgresResult* )executeWithFormat:(NSString* )theFormat,...;
+}}}
+
+Here, the additional arguments can be a supported object type %@ or an integer, etc. as per normal format rules. If using an object type, they are quoted.
+
+* NSNumber bool - might objCType be bool or integer?
+* NSNumber float - float4
+* NSNumber double - float8
+* NSNumber short - int2
+* NSNumber int - int4
+* NSNumber integer - int4
+* NSNumber long - int8
+
+what do we do with unsigned types?
+
+* NSString - text, char or varchar. What do we do about encodings?
+* NSData - bytea
+* NSCalendarDate / NSDate - date, timestamp, datetime, etc - not sure how this works yet
+
+we need additional types for IP addresses, Intervals, GIS data, Numeric, Decimals, etc. What about arrays?
+
+Execution of SQL statements with bindings:
+
+{{{
+-(FLXPostgresResult* )executeWithQuery:(NSString* )theQuery bindings:(NSArray* )bindings;
+}}}
+
+This works similarly to previous version, but may be more efficient?
+
+{{{
+-(FLXPostgresStatement* )prepare:(NSString* )theQuery;
+-(FLXPostgresResult* )executeWithStatement:(FLXPostgresStatement* )theStatement bindings:(NSArray* )bindings;
+}}}
+
+Let's do some benchmarking to see which of these forms is most suitable. There's also a 'quote' method for converting NSObject types into quoted strings, which may or may not be useful:
+
+{{{
+-(NSString* )quote:(NSObject* )theObject;
+}}}
+
+===Supported Data types===
+
+*This section to be rewritten* It supports conversion of data types from postgres types to NSObject types. The following types are currently supported (I think):
+
+{{{
+bool        NSNumber     Boolean value
+bytea       NSData       Data up to 4GB in size
+char        NSString     Fixed length character data in UTF8
+int8        NSNumber     Long integers
+int2        NSNumber     Short integers
+int4        NSNumber     Integers
+text        NSString     Text up to 4GB in size
+float4      NSNumber     Floats
+float8      NSNumber     Double Floats
+varchar     NSString     Fixed length character data in UTF8
+date        NSDate       Dates
+timestamp   NSDate       Date and time in UTC 
+timestamptz NSDate       Date and time with timezone
+}}}
+
+Any cell which is NULL will be converted to the `[NSNull null]` value. Any cell which has an unsupported data type is returned as an NSData object.
+
 *Connection Pooling*
 
 Connection pooling will be supported, so that it's possible to execute a command from a connection in a pool, rather than from the main connection. All the connections will have the same attributes (port, hostname, database) as the main connection. When you perform a connection, disconnect or reset, the pool will be destroyed.
