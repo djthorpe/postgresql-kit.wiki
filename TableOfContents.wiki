@@ -1,6 +1,7 @@
 * Table of contents  
   * [Introduction]
   * [Changelog]
-  * [PostgresClientKit]
   * [PostgresServerKit]
+  * [PostgresClientKit]
+  * [PostgresDataKit]
   * [PostgresPrefPane]
