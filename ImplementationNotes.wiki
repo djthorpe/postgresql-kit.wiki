@@ -103,7 +103,46 @@ This can then be mapped onto particular threads, so that [NSThread mainThread] i
 }}}
 
 
-*Data Models*
+== PostgresDataKit ==
+
+The data kit will be an easy way to create persistent objects. There will be an FLXPostgresDataObject class which implements the storable object. You would inherit this class in your own class definition and define a few methods:
+
+{{{
+
+@interface Person : FLXPostgresDataObject {
+
+}
+
++(NSString* )tableName {
+  return @"people";
+}
+
+}}}
+
+In this example, all the columns of the table are mapped onto the"people" table. Then there is a central store (which is probably a shared object) which is used for creating new objects, etc:
+
+{{{
+  FLXPostgresDataCache* theCache = [FLXPostgresDataCache sharedCache];
+  [theCache setDatabase:@"my_database"];
+  [theCache connect];
+
+  Person* newPerson = [theCache newInstanceOfClass:[Person class]];
+  
+  [newPerson setValue:@"David" forKey:@"firstname"];
+  [newPerson setValue:@"Thorpe" forKey:@"surname"];
+
+  [newPerson commit];
+
+  NSNumber* theID = [newPerson primaryValue];
+
+  NSLog(@"Saved new person with ID=%@",theID);
+
+  [theCache disconnect];
+}}}
+
+
+
+== Other ==
 
 Will have some sort of data model system for creating & upgrading data models.
 
