@@ -8,6 +8,7 @@ The code provided will compile to the following products:
    # A universal binary compiled version of PostgreSQL (version 8.2.5 is currently supported)
    # A PostgresServerKit framework which is set up for embedding in your own projects
    # A PostgresClientKit framework which is set up for embedding in your own projects
+   # A PostgresDataKit framework which can be used to quickly provide persistent objects in your app, using a PostgreSQL database for storage
    # A PostgresPrefPane preference pane which provides a click-to-install preference pane for a PostgreSQL server.
   
 I believe everything is suitable for both PowerPC and Intel Macintoshes on Lepoard (Mac OS X 10.5) but may not be suitable for 64-bit operation yet.
