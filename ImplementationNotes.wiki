@@ -155,15 +155,18 @@ You can fetch all the objects into an array, or a single object:
    }
 }}}
 
-You can commit and rollback objects to the database:
+You can commit and rollback objects to the database, or delete them:
 
 {{{
    [thePerson commit]; // will save a Person object if modified or if new
    [thePerson rollback]; // will revert a Person object to previous state
+   [thePerson delete]; // will delete a Person object (convert instance back to 'new' object)
 
    // for arrays:
    [people commit]; // will save all people objects which have been modified
    [people rollback]; // will return all people objects to previous state
+   [people delete]; // will delete all objects in array (convert all instances back to 'new')
+
 }}}
 
 You can specify which table columns should be retrieved and the primary key used for a person object:
@@ -191,7 +194,11 @@ You can specify which table columns should be retrieved and the primary key used
 
 }}}
 
- 
+* Object-to-object relationships are supported through foreign-keys....let's work out how this works.
+* One-to-many?
+* Table joins - updatable?
+* Views - updatable?
+
 == Other ==
 
 Will have some sort of data model system for creating & upgrading data models.
