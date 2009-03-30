@@ -117,6 +117,8 @@ The data kit will be an easy way to create persistent objects. There will be an 
   return @"people";
 }
 
+@end
+
 }}}
 
 In this example, all the columns of the table are mapped onto the"people" table. Then there is a central store (which is probably a shared object) which is used for creating new objects, etc:
@@ -140,8 +142,56 @@ In this example, all the columns of the table are mapped onto the"people" table.
   [theCache disconnect];
 }}}
 
+You can fetch all the objects into an array, or a single object:
+
+{{{
+   NSNumber* theID = [NSNumber numberWithInteger:100];
+   Person* thePerson = [theCache fetchObjectWithPrimaryValue:theID];
+
+   FLXPostgresDataArray* people = [theCache fetchArrayForClass:[Person class]];
+
+   for(Person* thePerson in people) {
+     // do stuff
+   }
+}}}
+
+You can commit and rollback objects to the database:
+
+{{{
+   [thePerson commit]; // will save a Person object if modified or if new
+   [thePerson rollback]; // will revert a Person object to previous state
+
+   // for arrays:
+   [people commit]; // will save all people objects which have been modified
+   [people rollback]; // will return all people objects to previous state
+}}}
+
+You can specify which table columns should be retrieved and the primary key used for a person object:
+
+{{{
+
+@interface Person : FLXPostgresDataObject {
+
+}
+
++(NSString* )tableName {
+  return @"people";
+}
+
++(NSString* )primaryKey {
+  return @"id";
+}
+
++(NSArray* )tableColumns {
+  return [NSArray array withObjects:@"firstname",@"surname",nil];
+}
 
 
+@end
+
+}}}
+
+ 
 == Other ==
 
 Will have some sort of data model system for creating & upgrading data models.
