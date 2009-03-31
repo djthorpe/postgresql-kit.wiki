@@ -46,7 +46,7 @@ You can execute simple SQL commands using the `execute` method and transform NSO
 -(FLXPostgresResult* )executeWithFormat:(NSString* )theFormat,...;
 }}}
 
-The former method invokes the `quote` method for each passed object....
+You will need to use the `quote` method for each passed object:
 
 {{{
    NSString* theName = ...;
@@ -57,6 +57,29 @@ The former method invokes the `quote` method for each passed object....
      // handle error
    }
 }}}
+
+You can also use pre-prepared statements, where you will be repeatedly calling the same statement:
+
+{{{
+   FLXPostgresStatement* theStatement = [[self client] prepare:@"..."];
+
+   [[self client] executePrepared:theStatement];
+   [[self client] executePrepared:theStatement];
+   [[self client] executePrepared:theStatement];
+
+}}}
+
+Of course, the most effective way to use prepared statements is to use bindings:
+
+{{{
+   FLXPostgresStatement* theStatement = [[self client] prepare:@"INSERT INTO test VALUES ($1)"];
+
+   [[self client] executePrepared:theStatement values:[NSArray arrayWithObject:@"Bob"]];
+   [[self client] executePrepared:theStatement values:[NSArray arrayWithObject:@"Jill"]];
+   [[self client] executePrepared:theStatement values:[NSArray arrayWithObject:@"Fred"]];
+
+}}}
+
 
 ===Supported Data types===
 
