@@ -35,6 +35,8 @@ int main(int argc, char** argv) {
 
 }}}
 
+Several methods throw exceptions of type FLXPostgresException rather than returning the error status, so if you want to provide error checking you will need to use try/catch blocks.
+
 ===Executing SQL commands===
 
 You can execute simple SQL commands using the `execute` method and transform NSObject objects into quoted strings using the `quote` method:
@@ -50,7 +52,7 @@ The former method invokes the `quote` method for each passed object....
    NSString* theName = ...;
    @try {
      [[self client] execute:@"CREATE TABLE test (name VACHAR(80)"];
-     [[self client] executeWithFormat:@"INSERT INTO test VALUES (%@)",theName];
+     [[self client] executeWithFormat:@"INSERT INTO test VALUES (%@)",[[self client] quote:theName]];
    } @catch(NSException* theException) {
      // handle error
    }
