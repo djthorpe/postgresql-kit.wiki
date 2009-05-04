@@ -53,6 +53,8 @@ We convert between postgresql native types and NSObject-based types. The support
 || varbit                        || ??                                ||
 || numeric                    || ??                                ||
 
+Any value which is NULL is converted into an [NSNull null] object.
+
 When binding values for sending to postgresql, the following types are sent:
 
 || *NSObject* || *postgresql type* ||
@@ -73,7 +75,7 @@ When binding values for sending to postgresql, the following types are sent:
 || FLXTimeInterval || interval ||
 || NSCalendarDate || timestamptz ||
 
-
+An object with value [NSNull null] is converted into NULL.
 
 *Notify*
 
