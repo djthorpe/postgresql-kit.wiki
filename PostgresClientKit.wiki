@@ -80,29 +80,6 @@ Of course, the most effective way to use prepared statements is to use bindings:
 
 }}}
 
-
-===Supported Data types===
-
-*This section to be rewritten* It supports conversion of data types from postgres types to NSObject types. The following types are currently supported (I think):
-
-{{{
-bool        NSNumber     Boolean value
-bytea       NSData       Data up to 4GB in size
-char        NSString     Fixed length character data in UTF8
-int8        NSNumber     Long integers
-int2        NSNumber     Short integers
-int4        NSNumber     Integers
-text        NSString     Text up to 4GB in size
-float4      NSNumber     Floats
-float8      NSNumber     Double Floats
-varchar     NSString     Fixed length character data in UTF8
-date        NSDate       Dates
-timestamp   NSDate       Date and time in UTC 
-timestamptz NSDate       Date and time with timezone
-}}}
-
-Any cell which is NULL will be converted to the `[NSNull null]` value. Any cell which has an unsupported data type is returned as an NSData object.
-
 ===Limitations===
 
   * Support for multi-threading through connection pooling
