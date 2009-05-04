@@ -8,7 +8,7 @@ We convert between postgresql native types and NSObject-based types. The support
 
 || *postgresql type* || *NSObject*                ||
 || boolean                  || NSNumber                 ||
-|| data                        || NSData                       || 
+|| bytea                       || NSData                       || 
 || char                        || NSString                     ||
 || name                      || NSString                     ||
 || int8                         || NSNumber                 ||
@@ -20,8 +20,8 @@ We convert between postgresql native types and NSObject-based types. The support
 || point                        || FLXGeometryPoint   ||
 || line                           || FLXGeometryLine   ||
 || path                          || FLXGeometryPath   ||
-|| box                           || FLXGeomBox           ||
-|| polygon                   || FLXGeomPolygon    ||
+|| box                           || FLXGeometryBox           ||
+|| polygon                   || FLXGeometryPolygon    ||
 || float4                       || NSNumber                ||
 || float8                       || NSNumber                ||
 || abstime                   || NSDate                      ||
@@ -31,28 +31,47 @@ We convert between postgresql native types and NSObject-based types. The support
 || macaddr                  || FLXMacAddr             ||
 || ipaddr                      || FLXIPAddr                 ||
 || netaddr                    || FLXNetAddr              ||
-|| array of bool           || NSArray                     ||
-|| array of data           || NSArray                     ||
-|| array of char           || NSArray                     ||
-|| array of name         || NSArray                     ||
-|| array of int2            || NSArray                     ||
-|| array of int4            || NSArray                     ||
-|| array of text            || NSArray                     ||
-|| array of varchar      || NSArray                     ||
-|| array of int8            || NSArray                     ||
-|| array of macaddr    || NSArray                     ||
-|| array of ipaddr        || NSArray                     ||
-|| array of netaddr      || NSArray                     ||
-|| varchar                     || NSString                    ||
-|| date                          || NSDate                       ||
-|| time                          || ??                                 ||
-|| timestamp               || NSDate                       ||
-|| timestamptz           || NSCalendarDate        ||
-|| bit                             || NSNumber                 ||
+|| array of bool           || NSArray of NSNumber ||
+|| array of data           || NSArray of NSData       ||
+|| array of char           || NSArray of NSString    ||
+|| array of name         || NSArray of NSString    ||
+|| array of int2            || NSArray of NSNumber ||
+|| array of int4            || NSArray of NSNumber ||
+|| array of text            || NSArray of NSString     ||
+|| array of varchar      || NSArray of NSString     ||
+|| array of int8            || NSArray of NSNumber ||
+|| array of macaddr    || NSArray of FLXMacAddr ||
+|| array of ipaddr        || NSArray of FLXIPAddr    ||
+|| array of netaddr      || NSArray of FLXNetAddr ||
+|| varchar                     || NSString                   ||
+|| date                          || NSDate                      ||
+|| time                          || ??                                ||
+|| timestamp               || NSDate                      ||
+|| interval                     || FLXTimeInterval       ||
+|| timestamptz           || NSCalendarDate       ||
+|| bit                             || ??                                ||
 || varbit                        || ??                                ||
 || numeric                    || ??                                ||
 
+When binding values for sending to postgresql, the following types are sent:
 
+|| *NSObject* || *postgresql type* ||
+|| NSNumber (bool) || bool ||
+|| NSNumber (int, unsigned int, long or unsigned long) || int4 ||
+|| NSNumber (short or unsigned short) || int2 ||
+|| NSNumber (long long or unsigned long long) || int8 ||
+|| NSNumber (float) || float4 ||
+|| NSNumber (double) || || float8 ||
+|| NSString || varchar ||
+|| NSData || bytea ||
+|| FLXGeometryPoint || point ||
+|| FLXGeometryLine || line ||
+|| FLXGeometryPath ||  path ||
+|| FLXGeometryBox || box ||
+|| FLXGeometryPolygon || polygon ||
+|| NSDate || timestamp ||
+|| FLXTimeInterval || interval ||
+|| NSCalendarDate || timestamptz ||
 
 
 
