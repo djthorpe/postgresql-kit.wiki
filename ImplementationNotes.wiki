@@ -2,56 +2,56 @@
 
 == PostgresClientKit ==
 
-*Executing SQL commands*
+*Suported types*
 
-Simple execution of SQL statements, returns a results object:
+We convert between postgresql native types and NSObject-based types. The supported types are:
 
-{{{
--(FLXPostgresResult* )executeWithQuery:(NSString* )theQuery;
-}}}
+|| *postgresql type* || *NSObject*                ||
+|| boolean                  || NSNumber                 ||
+|| data                        || NSData                       || 
+|| char                        || NSString                     ||
+|| name                      || NSString                     ||
+|| int8                         || NSNumber                 ||
+|| int2                         || NSNumber                 ||
+|| int4                         || NSNumber                 ||
+|| text                         || NSString                     ||
+|| oid                           || NSNumber                 ||
+|| xml                          || (not yet supported) ||
+|| point                        || FLXGeometryPoint   ||
+|| line                           || FLXGeometryLine   ||
+|| path                          || FLXGeometryPath   ||
+|| box                           || FLXGeomBox           ||
+|| polygon                   || FLXGeomPolygon    ||
+|| float4                       || NSNumber                ||
+|| float8                       ||
+|| abstime ||
+|| unknown ||
+|| circle ||
+|| money ||
+|| macaddr||
+|| ipaddr |
+|| array of bool ||
+|| array of data ||
+|| array of char ||
+|| array of name ||
+|| array of int2 ||
+|| array of int4 ||
+|| array of text ||
+|| array of varchar ||
+|| array of int8 ||
+|| array of macaddr ||
+|| array of ipaddr ||
+|| array of netaddr ||
+|| varchar ||
+|| date ||
+|| time ||
+|| timestamp ||
+|| timestamptz ||
+|| bit ||
+|| varbit ||
+|| numeric ||
 
-Execution of SQL statements which uses quoting:
 
-{{{
--(FLXPostgresResult* )executeWithFormat:(NSString* )theFormat,...;
-}}}
-
-Here, the additional arguments can be a supported object type %@ or an integer, etc. as per normal format rules. If using an object type, they are quoted.
-
- * NSNumber bool - might objCType be bool or integer?
- * NSNumber float - float4
- * NSNumber double - float8
- * NSNumber short - int2
- * NSNumber int - int4
- * NSNumber integer - int4
- * NSNumber long - int8
-
-what do we do with unsigned types?
-
- * NSString - text, char or varchar. What do we do about encodings?
- * NSData - bytea
- * NSCalendarDate / NSDate - date, timestamp, datetime, etc - not sure how this works yet
-
-we need additional types for IP addresses, Intervals, GIS data, Numeric, Decimals, etc. What about arrays?
-
-Execution of SQL statements with bindings:
-
-{{{
--(FLXPostgresResult* )executeWithQuery:(NSString* )theQuery bindings:(NSArray* )bindings;
-}}}
-
-This works similarly to previous version, but may be more efficient?
-
-{{{
--(FLXPostgresStatement* )prepare:(NSString* )theQuery;
--(FLXPostgresResult* )executeWithStatement:(FLXPostgresStatement* )theStatement bindings:(NSArray* )bindings;
-}}}
-
-Let's do some benchmarking to see which of these forms is most suitable. There's also a 'quote' method for converting NSObject types into quoted strings, which may or may not be useful:
-
-{{{
--(NSString* )quote:(NSObject* )theObject;
-}}}
 
 *Notify*
 
