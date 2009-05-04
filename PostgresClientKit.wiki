@@ -52,7 +52,7 @@ You will need to use the `quote` method for each passed object:
    NSString* theName = ...;
    @try {
      [server execute:@"CREATE TABLE t (name VACHAR(80)"];
-     [server executeWithFormat:@"INSERT INTO t VALUES (%@)",[[self client] quote:@"Lisa"]];
+     [server executeWithFormat:@"INSERT INTO t VALUES (%@)",[server quote:@"Lisa"]];
    } @catch(NSException* theException) {
      // handle error
    }
