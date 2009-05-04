@@ -6,42 +6,41 @@
 
 Conversion is performed between postgresql native types and NSObject-based types. The supported types are:
 
-|| *postgresql type* || *NSObject*                ||
+|| *postgresql type* || *NSObject class*      || *Notes* ||
 || boolean                  || NSNumber                 ||
-|| bytea                       || NSData                       || 
+|| bytea                       || NSData                       ||
 || char                        || NSString                     ||
 || name                      || NSString                     ||
-|| int8                         || NSNumber                 ||
-|| int2                         || NSNumber                 ||
-|| int4                         || NSNumber                 ||
+|| int8                         || NSNumber                 || long long ||
+|| int2                         || NSNumber                 || short ||
+|| int4                         || NSNumber                 || integer ||
 || text                         || NSString                     ||
-|| oid                           || NSNumber                 ||
+|| oid                           || NSNumber                 || unsigned integer ||
 || point                        || FLXGeometryPoint   ||
 || line                           || FLXGeometryLine   ||
 || path                          || FLXGeometryPath   ||
 || box                           || FLXGeometryBox           ||
+|| circle                        || FLXGeometryCircle ||
 || polygon                   || FLXGeometryPolygon    ||
-|| float4                       || NSNumber                ||
-|| float8                       || NSNumber                ||
+|| float4                       || NSNumber                || float ||
+|| float8                       || NSNumber                || double float ||
 || abstime                   || NSDate                      ||
 || unknown                 || NSString                    ||
-|| circle                        || FLXGeometryCircle ||
-|| money                      || NSDecimalNumber ||
 || macaddr                  || FLXMacAddr             ||
 || ipaddr                      || FLXIPAddr                 ||
 || netaddr                    || FLXNetAddr              ||
-|| array of bool           || NSArray of NSNumber ||
-|| array of data           || NSArray of NSData       ||
-|| array of char           || NSArray of NSString    ||
-|| array of name         || NSArray of NSString    ||
-|| array of int2            || NSArray of NSNumber ||
-|| array of int4            || NSArray of NSNumber ||
-|| array of text            || NSArray of NSString     ||
-|| array of varchar      || NSArray of NSString     ||
-|| array of int8            || NSArray of NSNumber ||
-|| array of macaddr    || NSArray of FLXMacAddr ||
-|| array of ipaddr        || NSArray of FLXIPAddr    ||
-|| array of netaddr      || NSArray of FLXNetAddr ||
+|| array of bool           || NSArray of NSNumber objects ||
+|| array of data           || NSArray of NSData objects       ||
+|| array of char           || NSArray of NSStringobjects    ||
+|| array of name         || NSArray of NSStringobjects    ||
+|| array of int2            || NSArray of NSNumber objects ||
+|| array of int4            || NSArray of NSNumber objects ||
+|| array of text            || NSArray of NSString objects     ||
+|| array of varchar      || NSArray of NSString objects     ||
+|| array of int8            || NSArray of NSNumber objects ||
+|| array of macaddr    || NSArray of FLXMacAddr objects ||
+|| array of ipaddr        || NSArray of FLXIPAddr objects    ||
+|| array of netaddr      || NSArray of FLXNetAddr objects ||
 || varchar                     || NSString                   ||
 || date                          || NSDate                      ||
 || time                          || ??                                ||
