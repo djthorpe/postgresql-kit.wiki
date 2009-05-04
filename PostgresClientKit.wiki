@@ -80,6 +80,128 @@ Of course, the most effective way to use prepared statements is to use bindings:
 
 }}}
 
+===Results===
+
+When executing statements, an object of class FLXPostgresResult is returned, which will usually contain rows of data. When performing updates or deletes however, no data will be returned. A result object is still returned, but `isDataReturned` method will return false:
+
+{{{
+  FLXPostgresResult* theResult = [client execute:@"UPDATE t SET i=i+1"];
+  if([theResult isDataReturned]==NO) {
+    // no data returned
+  }
+}}}
+
+The method `affectedRows` indicates number of rows returned from the server. In the case where no data is returned, this method will return the number of rows inserted, updated or deleted.
+
+{{{
+  FLXPostgresResult* theResult = [client execute:@"UPDATE t SET i=i+1"];
+  NSUInteger affectedRows = [client affectedRows];
+  if([theResult isDataReturned]==NO) {
+    // no data returned, but affectedRows were changed
+  } else {
+    // affectedRows number of rows were returned
+  }
+}}}
+
+When data is returned, the number of columns and further information regarding the columns is provided:
+
+{{{
+  FLXPostgresResult* theResult = [client execute:@"SELECT * FROM t"];  
+  NSUInteger numberOfColumns = [client numberOfColumns];
+  NSArray* theColumns = [client columns];
+  for(NSUInteger i = 0; i < numberOfColumns; i++) {
+    NSString* theName = [theColumns objectAtIndex:i];
+    FLXPostgresType theType = [theResult typeForColumn:i];
+    
+  }
+}}}
+
+The 'type' is the native postgresql type, which can be used to interpret the data returned in each row if necessary. To iterate through the rows of data, use the `fetchRowAsArray` method:
+
+{{{
+  FLXPostgresResult* theResult = [client execute:@"SELECT * FROM t"];  
+  NSArray* theRow = nil;
+  while(theRow = [theResult fetchRowArray]) {
+    // do something with the row here    
+  }
+}}}
+
+It's also possible to wind the cursor to any particular row using the method `dataSeek`.
+
+===Suported types===
+
+Conversion is performed between postgresql native types and NSObject-based types when a row is fetched from the server. The supported types are:
+
+|| *postgresql type* || *NSObject class*      || *Notes* ||
+|| boolean                  || NSNumber                 ||
+|| bytea                       || NSData                       ||
+|| char                        || NSString                     ||
+|| name                      || NSString                     ||
+|| int8                         || NSNumber                 || long long ||
+|| int2                         || NSNumber                 || short ||
+|| int4                         || NSNumber                 || integer ||
+|| text                         || NSString                     ||
+|| oid                           || NSNumber                 || unsigned integer ||
+|| point                        || FLXGeometryPoint   ||
+|| line                           || FLXGeometryLine   ||
+|| path                          || FLXGeometryPath   ||
+|| box                           || FLXGeometryBox           ||
+|| circle                        || FLXGeometryCircle ||
+|| polygon                   || FLXGeometryPolygon    ||
+|| float4                       || NSNumber                || float ||
+|| float8                       || NSNumber                || double float ||
+|| abstime                   || NSDate                      ||
+|| unknown                 || NSString                    ||
+|| macaddr                  || FLXMacAddr             ||
+|| ipaddr                      || FLXIPAddr                 ||
+|| netaddr                    || FLXNetAddr              ||
+|| array of bool           || NSArray of NSNumber objects ||
+|| array of data           || NSArray of NSData objects       ||
+|| array of char           || NSArray of NSStringobjects    ||
+|| array of name         || NSArray of NSStringobjects    ||
+|| array of int2            || NSArray of NSNumber objects ||
+|| array of int4            || NSArray of NSNumber objects ||
+|| array of text            || NSArray of NSString objects     ||
+|| array of varchar      || NSArray of NSString objects     ||
+|| array of int8            || NSArray of NSNumber objects ||
+|| array of macaddr    || NSArray of FLXMacAddr objects ||
+|| array of ipaddr        || NSArray of FLXIPAddr objects    ||
+|| array of netaddr      || NSArray of FLXNetAddr objects ||
+|| varchar                     || NSString                   ||
+|| date                          || NSDate                      ||
+|| time                          || ??                                ||
+|| timestamp               || NSDate                      ||
+|| interval                     || FLXTimeInterval       ||
+|| timestamptz           || NSCalendarDate       ||
+
+Unsupported types are coverted into NSData objects. Any value which is NULL is converted into an `[NSNull null]` object. Arrays must be currently be one-dimensional, otherwise an exception is raised.
+
+===Binding values===
+
+When binding values for sending to postgresql, the following types are sent:
+
+|| *NSObject* || *postgresql type* ||
+|| NSNumber (bool) || bool ||
+|| NSNumber (int, unsigned int, long or unsigned long) || int4 ||
+|| NSNumber (short or unsigned short) || int2 ||
+|| NSNumber (long long or unsigned long long) || int8 ||
+|| NSNumber (float) || float4 ||
+|| NSNumber (double) || float8 ||
+|| NSString || varchar ||
+|| NSData || bytea ||
+|| FLXGeometryPoint || point ||
+|| FLXGeometryLine || line ||
+|| FLXGeometryPath ||  path ||
+|| FLXGeometryBox || box ||
+|| FLXGeometryPolygon || polygon ||
+|| NSDate || timestamp ||
+|| FLXTimeInterval || interval ||
+|| NSCalendarDate || timestamptz ||
+|| NSArray || array ||
+
+An object with value `[NSNull null]` is converted into NULL. Arrays must be one dimensional, and contain only elements of one class, or `[NSNull null]` values.
+
+
 ===Limitations===
 
   * Support for multi-threading through connection pooling
