@@ -16,7 +16,6 @@ We convert between postgresql native types and NSObject-based types. The support
 || int4                         || NSNumber                 ||
 || text                         || NSString                     ||
 || oid                           || NSNumber                 ||
-|| xml                          || (not yet supported) ||
 || point                        || FLXGeometryPoint   ||
 || line                           || FLXGeometryLine   ||
 || path                          || FLXGeometryPath   ||
@@ -49,9 +48,6 @@ We convert between postgresql native types and NSObject-based types. The support
 || timestamp               || NSDate                      ||
 || interval                     || FLXTimeInterval       ||
 || timestamptz           || NSCalendarDate       ||
-|| bit                             || ??                                ||
-|| varbit                        || ??                                ||
-|| numeric                    || ??                                ||
 
 Any value which is NULL is converted into an [NSNull null] object.
 
