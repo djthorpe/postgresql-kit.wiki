@@ -61,7 +61,7 @@ When binding values for sending to postgresql, the following types are sent:
 || NSNumber (short or unsigned short) || int2 ||
 || NSNumber (long long or unsigned long long) || int8 ||
 || NSNumber (float) || float4 ||
-|| NSNumber (double) || || float8 ||
+|| NSNumber (double) || float8 ||
 || NSString || varchar ||
 || NSData || bytea ||
 || FLXGeometryPoint || point ||
