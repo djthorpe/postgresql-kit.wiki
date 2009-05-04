@@ -49,7 +49,9 @@ Conversion is performed between postgresql native types and NSObject-based types
 || interval                     || FLXTimeInterval       ||
 || timestamptz           || NSCalendarDate       ||
 
-Any value which is NULL is converted into an `[NSNull null]` object. Arrays must be one dimensional. When binding values for sending to postgresql, the following types are sent:
+Unsupported types are coverted into NSData objects. Any value which is NULL is converted into an `[NSNull null]` object. Arrays must be one dimensional.
+
+When binding values for sending to postgresql, the following types are sent:
 
 || *NSObject* || *postgresql type* ||
 || NSNumber (bool) || bool ||
