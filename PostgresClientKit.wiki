@@ -80,7 +80,7 @@ Of course, the most effective way to use prepared statements is to use bindings.
 
 }}}
 
-===Results===
+===Returning Data===
 
 When executing statements, an object of class FLXPostgresResult is returned, which will usually contain rows of data. When performing updates or deletes however, no data will be returned. A result object is still returned, but `isDataReturned` method will return false:
 
