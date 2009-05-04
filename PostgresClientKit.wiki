@@ -94,7 +94,7 @@ When executing statements, an object of class FLXPostgresResult is returned, whi
 The method `affectedRows` indicates number of rows returned from the server. In the case where no data is returned, this method will return the number of rows inserted, updated or deleted.
 
 {{{
-  FLXPostgresResult* theResult = [server execute:@"UPDATE t SET name='Harry'"];
+  FLXPostgresResult* theResult = [server execute:@"DELETE FROM t WHERE name='Harry'"];
   NSUInteger affectedRows = [server affectedRows];
   if([theResult isDataReturned]==NO) {
     // no data returned, but affectedRows were changed
