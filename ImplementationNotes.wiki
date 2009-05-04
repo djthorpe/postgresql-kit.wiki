@@ -4,7 +4,7 @@
 
 *Suported types*
 
-We convert between postgresql native types and NSObject-based types. The supported types are:
+Conversion is performed between postgresql native types and NSObject-based types. The supported types are:
 
 || *postgresql type* || *NSObject*                ||
 || boolean                  || NSNumber                 ||
