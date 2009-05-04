@@ -51,8 +51,8 @@ You will need to use the `quote` method for each passed object:
 {{{
    NSString* theName = ...;
    @try {
-     [[self client] execute:@"CREATE TABLE test (name VACHAR(80)"];
-     [[self client] executeWithFormat:@"INSERT INTO test VALUES (%@)",[[self client] quote:theName]];
+     [server execute:@"CREATE TABLE t (name VACHAR(80)"];
+     [server executeWithFormat:@"INSERT INTO t VALUES (%@)",[[self client] quote:@"Lisa"]];
    } @catch(NSException* theException) {
      // handle error
    }
@@ -61,22 +61,22 @@ You will need to use the `quote` method for each passed object:
 You can also use pre-prepared statements, where you will be repeatedly calling the same statement:
 
 {{{
-   FLXPostgresStatement* theStatement = [[self client] prepare:@"..."];
+   FLXPostgresStatement* theStatement = [server prepare:@"..."];
 
-   [[self client] executePrepared:theStatement];
-   [[self client] executePrepared:theStatement];
-   [[self client] executePrepared:theStatement];
+   [server executePrepared:theStatement];
+   [server executePrepared:theStatement];
+   [server executePrepared:theStatement];
 
 }}}
 
-Of course, the most effective way to use prepared statements is to use bindings:
+Of course, the most effective way to use prepared statements is to use bindings. This allows you to prepare a statement once for execution and then bind values to the statement:
 
 {{{
-   FLXPostgresStatement* theStatement = [[self client] prepare:@"INSERT INTO test VALUES ($1)"];
+   FLXPostgresStatement* theStatement = [server prepare:@"INSERT INTO t VALUES ($1)"];
 
-   [[self client] executePrepared:theStatement values:[NSArray arrayWithObject:@"Bob"]];
-   [[self client] executePrepared:theStatement values:[NSArray arrayWithObject:@"Jill"]];
-   [[self client] executePrepared:theStatement values:[NSArray arrayWithObject:@"Fred"]];
+   [server executePrepared:theStatement value:@"Bob"];
+   [server executePrepared:theStatement value:@"Jill"];
+   [server executePrepared:theStatement value:@"Fred"];
 
 }}}
 
@@ -85,7 +85,7 @@ Of course, the most effective way to use prepared statements is to use bindings:
 When executing statements, an object of class FLXPostgresResult is returned, which will usually contain rows of data. When performing updates or deletes however, no data will be returned. A result object is still returned, but `isDataReturned` method will return false:
 
 {{{
-  FLXPostgresResult* theResult = [client execute:@"UPDATE t SET i=i+1"];
+  FLXPostgresResult* theResult = [server execute:@"UPDATE t SET name='Harry'"];
   if([theResult isDataReturned]==NO) {
     // no data returned
   }
@@ -94,8 +94,8 @@ When executing statements, an object of class FLXPostgresResult is returned, whi
 The method `affectedRows` indicates number of rows returned from the server. In the case where no data is returned, this method will return the number of rows inserted, updated or deleted.
 
 {{{
-  FLXPostgresResult* theResult = [client execute:@"UPDATE t SET i=i+1"];
-  NSUInteger affectedRows = [client affectedRows];
+  FLXPostgresResult* theResult = [server execute:@"UPDATE t SET name='Harry'"];
+  NSUInteger affectedRows = [server affectedRows];
   if([theResult isDataReturned]==NO) {
     // no data returned, but affectedRows were changed
   } else {
@@ -106,27 +106,40 @@ The method `affectedRows` indicates number of rows returned from the server. In 
 When data is returned, the number of columns and further information regarding the columns is provided:
 
 {{{
-  FLXPostgresResult* theResult = [client execute:@"SELECT * FROM t"];  
-  NSUInteger numberOfColumns = [client numberOfColumns];
-  NSArray* theColumns = [client columns];
+  FLXPostgresResult* theResult = [server execute:@"SELECT * FROM t"];  
+  NSUInteger numberOfColumns = [theResult numberOfColumns];
+  NSArray* theColumns = [theResult columns];
   for(NSUInteger i = 0; i < numberOfColumns; i++) {
     NSString* theName = [theColumns objectAtIndex:i];
     FLXPostgresType theType = [theResult typeForColumn:i];
-    
+    // do something here....
   }
 }}}
 
 The 'type' is the native postgresql type, which can be used to interpret the data returned in each row if necessary. To iterate through the rows of data, use the `fetchRowAsArray` method:
 
 {{{
-  FLXPostgresResult* theResult = [client execute:@"SELECT * FROM t"];  
+  FLXPostgresResult* theResult = [server execute:@"SELECT * FROM t"];  
   NSArray* theRow = nil;
   while(theRow = [theResult fetchRowArray]) {
     // do something with the row here    
   }
 }}}
 
-It's also possible to wind the cursor to any particular row using the method `dataSeek`.
+It's also possible to wind the cursor to any particular row using the method `dataSeek`:
+
+{{{
+  FLXPostgresResult* theResult = [server execute:@"SELECT * FROM t"];  
+  NSArray* theRow = nil;
+  // skip first row
+  [theResult dataSeek:1];
+  // read data
+  while(theRow = [theResult fetchRowArray]) {
+    // do something with the row here    
+  }
+}}}
+
+
 
 ===Suported types===
 
