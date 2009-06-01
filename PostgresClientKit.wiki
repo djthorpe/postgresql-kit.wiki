@@ -16,11 +16,8 @@ To use the framework within your source code, include the header file and create
 
 int main(int argc, char** argv) {
   NSAutoreleasePool* pool = [[NSAutoreleasePool alloc] init];
-  FLXPostgresConnection* theClient = [[FLXPostgresConnection alloc] init];
-
-  [theClient setHost:@"..."];
-  [theClient setUser:@"..."];
-  [theClient setDatabase:@"..."];
+  NSURL* theURL = [NSURL URLWithString:@"pgsql://user@localhost/database/"];
+  FLXPostgresConnection* theClient = [FLXPostgresConnection connectionWithURL:theURL];
   
   @try {
     [theClient connectWithPassword:@"..."];
@@ -46,7 +43,7 @@ You can execute simple SQL commands using the `execute` method and transform NSO
 -(FLXPostgresResult* )executeWithFormat:(NSString* )theFormat,...;
 }}}
 
-You will need to use the `quote` method for each passed object:
+You can use the `quote` method for each passed object:
 
 {{{
    NSString* theName = ...;
@@ -218,7 +215,6 @@ An object with value `[NSNull null]` is converted into NULL. Arrays must be one 
 ===Limitations===
 
   * Support for multi-threading through connection pooling
-  * Support for prepared statements
   * Support for SSL connections and MD5 authentication
   * Support for listen and notify?
   * Asyncronous operation
