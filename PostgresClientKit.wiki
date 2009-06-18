@@ -32,7 +32,31 @@ int main(int argc, char** argv) {
 
 }}}
 
-Several methods throw exceptions of type FLXPostgresException rather than returning the error status, so if you want to provide error checking you will need to use try/catch blocks.
+Several methods throw exceptions of type FLXPostgresException rather than returning the error status, so if you want to provide error checking you will need to use try/catch blocks. I think this is in some ways better than returning error codes because it makes the code somewhat cleaner and works better with transactions.
+
+===Connecting and disconnecting===
+
+To connect to a remote PostgreSQL database, you'll need to use a URL (ideally). The scheme for the URL is 'pqsql' although you can obtain the scheme as well using the method `[FLXPostgresConnection scheme]`. To connect to a database on the local computer using socket-based communication, use 'localhost'. In this instance, the 'port' is still important as it determines the name of the socket. Ie,
+
+{{{
+   pgsql://localhost:9000/postgres
+}}}
+
+Specifies a connection using socket-based communication, using port 9000 to database 'postgres' and:
+
+{{{
+   pgsql://postgres@server.local/test
+}}}
+
+Specifies a connection to a remote server 'server.local' with username 'postgres' to a database called 'test' (with no authentication).
+
+
+
+
+
+
+
+
 
 ===Executing SQL commands===
 
