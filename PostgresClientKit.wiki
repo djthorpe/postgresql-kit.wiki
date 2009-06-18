@@ -48,7 +48,37 @@ Specifies a connection using socket-based communication, using port 9000 to data
    pgsql://postgres@server.local/test
 }}}
 
-Specifies a connection to a remote server 'server.local' with username 'postgres' to a database called 'test' (with no authentication).
+Specifies a connection to a remote server 'server.local' with username 'postgres' to a database called 'test'. To create a connection object and then connect to the remote database:
+
+{{{
+  NSURL* theURL = [NSURL URLWithString:@"pgsql://postgres@server.local/test"];
+  FLXPostgresConnection* theClient = [FLXPostgresConnection connectionWithURL:theURL];
+
+  [theClient connectWithPassword:@"..."];
+}}}
+
+Passwords are not used when provided through the URL. They are only used as an argument to the `connectWithPassword:` method. The `connect` and `connectWithPassword` methods can throw exceptions if the connection to the remote database failed.
+
+In Cocoa applications, it might be a good idea to connect to remote databases using a background thread, because of the time it can take to initiate the connection across the network. You can also set the timeout value (in seconds) using the following method:
+
+{{{
+   // five second timeout
+   [theClient setTimeout:5];
+}}}
+
+It's possible to retrieve information about the current connection using the following properties:
+
+{{{
+
+  NSUInteger thePort = [theClient port];
+  NSString* theHost = [theClient host];
+  NSString* theUser = [theClient user];
+  NSString* theDatabase = [theClient database];  
+  NSUInteger theTimeout= [theClient timeout];
+
+  BOOL isConnected = [theClient connected];
+
+}}}
 
 
 
