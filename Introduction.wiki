@@ -5,14 +5,14 @@ This set of frameworks and test applications provides a kit of frameworks and to
 
 The code provided will compile to the following products:
 
-   # A universal binary compiled version of PostgreSQL (version 8.2.5 is currently supported)
+   # A 64-bit Intel binary compiled version of PostgreSQL (version 8.4.1 is currently supported)
    # A PostgresServerKit framework which is set up for embedding in your own projects
    # A PostgresClientKit framework which is set up for embedding in your own projects
    # A PostgresDataKit framework which can be used to quickly provide persistent objects in your app, using a PostgreSQL database for storage
    # A PostgresPrefPane preference pane which provides a click-to-install preference pane for a PostgreSQL server.
    # *!EmbeddedServer* is an example console-like Cocoa application which embeds a server within a Cocoa application.
 
-I believe everything is suitable for both PowerPC and Intel Macintoshes on Lepoard (Mac OS X 10.5) but may not be suitable for 64-bit operation yet.
+Currently I am targeting 64-bit Intel 10.6 machines. There is also potential to support 32-bit and PPC machines on 10.5, so if you need that let me know.
 
 ==Other Software==
 
@@ -32,9 +32,10 @@ There are a number of other PostgreSQL-cocoa bindings on the internet, but prett
 
 ==Compiling==
 
-There are several targets in the XCode project. You'll need to build the "Build Everything Useful!" target to compile everything at once. You will end up with two frameworks and a preference pane in the Products directory. During compilation, postgresql-8.2.5.tar is uncompressed and compiled. The project makes some adjustments for universal compilation before building. If you don't do this step first the other targets will not build. The tar file is uncompressed to ${DERIVED_SOURCES_DIR}. The build is performed and the results of the build are placed in ${BUILT_PRODUCTS_DIR}. A link to the current binaries is made from "postgres-current".
+There are several targets in the XCode project. You'll need to build the "Build Everything Useful!" target to compile everything at once. You will end up with two frameworks and a preference pane in the Products directory. During compilation, postgresql-8.4.1.tar is uncompressed and compiled. If you don't do this step first the other targets will not build. The tar file is uncompressed to ${DERIVED_SOURCES_DIR}. The build is performed and the results of the build are placed in ${BUILT_PRODUCTS_DIR}. A link to the current binaries is made from "postgres-current".
 
-The built frameworks should be workable on PowerPC or Intel based machines, for Lepoard 10.5. I haven't tested these for 64-bit, there are a number of places where there is potential trouble.
+The built frameworks should be workable only on Intel based machines, for Snow Lepoard 10.6, as 64-bit.
+
 
 ==Limitations==
 
