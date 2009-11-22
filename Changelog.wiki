@@ -1,7 +1,7 @@
 #summary Changes to PostgresKit
 #sidebar TableOfContents
 
-==alpha003==
+==alpha004==
 
 November 22nd 2009
 
@@ -12,6 +12,8 @@ Tagged 'alpha004' n the repository and uploaded a new .zip file which only inclu
   * Potentially, compatibility with 10.5 and 32-bit Intel (and PPC) could be added back in, but the way PostgreSQL does it's build is troublesome with multiple architectures
   * Unit tests and types are still not finished
 
+
+==alpha003==
 
 March 15th 2009
 
