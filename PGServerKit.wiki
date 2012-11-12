@@ -13,33 +13,30 @@ To use the framework within your source code, create a controller class for the 
 #import <Foundation/Foundation.h>
 #import "PGFoundationServer.h"
 
-int main(int argc, char** argv) {
-  int returnValue = 0;
-  @autoreleasepool {
-    app = [[PGFoundationServer alloc] init];
-    returnValue = [app start];
-  }
-  return returnValue;
+int main (int argc, const char* argv[]) {
+	int returnValue = 0;
+	@autoreleasepool {
+		controller = [[PGFoundationServer alloc] init];
+		returnValue = [controller start];
+	}
+    return returnValue;
 }
 }}}
 
-The `init` method for the application class should create a server object pointing to a particular data folder:
+The `start` method for the controller should create a server object pointing to a particular data folder, and set the controller to be the PGServer delegate:
 
 {{{
 #import <PGServerKit/PGServerKit.h>
 
 @implementation PGFoundationServer
--(id)init {
-  self = [super init];
-  if(self) {
-    [self setServer:[PGServer serverWithDataPath:[self dataPath]];
-  }
-  return self;
+-(int)start {
+	[self setServer:[PGServer serverWithDataPath:[self dataPath]]];
+	[[self server] setDelegate:self];	
+        ...
 }
-@end
 }}}
 
-This data path does not necessarily need to contain an existing set of data, since one of the tasks of PGServer is to initialize the data directory, but the folder must be writable. Here's an example method which can return a data path under the user's `~/Library/Application Support` folder:
+This data path does not necessarily need to contain an existing set of data, since one of the tasks of PGServer is to initialize the data directory. Here's an example method which can return a data path under the user's `~/Library/Application Support` folder:
 
 {{{
 @implementation PGFoundationServer
@@ -51,51 +48,81 @@ This data path does not necessarily need to contain an existing set of data, sin
 @end
 }}}
 
-A run loop is required since PGServer currently uses timing mechanisms to check on the status of the server occasionally. For Cocoa applications, there is an implicit run loop. However, for Foundation (command line) applications you will need to create your own run loop. Here is a method which initiates a run loop:
+A run loop is required since PGServer currently uses timing mechanisms to check on the status of the server occasionally. For Cocoa applications, there is an implicit run loop. However, for Foundation (command line) applications you will need to create your own run loop. Here is the full `start` method:
 
 {{{
 @implementation PGFoundationServer
--(void)start {
-  double resolution = 300.0;
-  BOOL isRunning;
-  do {
-    NSDate* theNextDate = [NSDate dateWithTimeIntervalSinceNow:resolution]; 
-    isRunning = [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:theNextDate]; 
-   } while(isRunning==YES); 
+-(int)start {
+	[self setServer:[PGServer serverWithDataPath:[self dataPath]]];
+	[[self server] setDelegate:self];	
+	_returnValue = 1;	
+
+	// create a timer to fire once run loop is started
+	[NSTimer scheduledTimerWithTimeInterval:0.1 target:self selector:@selector(timerFired:) userInfo:nil repeats:NO];
+	
+	// start the run loop
+	double resolution = 300.0;
+	BOOL isRunning;
+	do {
+		NSDate* theNextDate = [NSDate dateWithTimeIntervalSinceNow:resolution];
+		isRunning = [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:theNextDate];
+	} while(isRunning==YES && _returnValue > 0);
+	return _returnValue;
 }
 @end
 }}}
 
-Once a run loop is in place, it is possible to `start`, `stop`, `restart` and `reload` the server at will. These methods all signal the server and return immediately (they do not block). But they do return a success condition only when the signaling could be performed successfully.
-
-To determine if an operation was successful, check the `state` of the PGServer object occasionally. You can do this by polling or by implementing the delegate method `pgserverStateChange:`. Here's some example code which triggers based on the changing state of the PGServer object:
+Once a run loop is in place, it is possible to `start`, `stop`, `restart` and `reload` the server at will, but these must be called from external simuli. In the example above, a timer is scheduled in the run loop which then starts the server after 100ms. Here's the method which starts the server:
 
 {{{
 @implementation PGFoundationServer
--(void)start {
-  [[self server] setDelegate:self];
-  ...
+-(void)timerFired:(id)theTimer {
+	PGServerState state = [[self server] state];
+	if(state==PGServerStateUnknown) {
+		[[self server] startWithNetworkBinding:[self hostname] port:[self port]];
+	}
 }
+@end
+}}}
 
+The methods `[PGServer start]`, `[PGServer stop]`, `[PGServer reload]` and `[PGServer restart]` simply send signals to the server and return a boolean success condition to indicate successful signalling.
+
+To determine if a signalling operation was successful, check the `state` of the PGServer object as it changes. You can do this either by polling or by implementing the delegate method `pgserverStateChange:`. Here's some example code which triggers signals based on the changing state of the PGServer object:
+
+{{{
+@implementation PGFoundationServer
 -(void)pgserverStateChange:(PGServer* )sender {
-  switch([sender state]) {
-    case PGServerStateAlreadyRunning:
-      // server badly stopped last time, quit application
-      break;
-    case PGServerStateUnknown:
-      // attempt to start the server
-      [[self server] start];
-      break;
-    case PGServerStateStopped:
-      // end the run loop
-      CFRunLoopStop([[NSRunLoop currentRunLoop] getCFRunLoop]);
-      break;
-  }
+	switch([sender state]) {
+		case PGServerStateAlreadyRunning:
+			// need to reload the server
+			[[self server] restart];
+			break;
+		case PGServerStateError:
+			// error occured, so program should quit with -1 return value
+			_returnValue = -1;
+			CFRunLoopStop([[NSRunLoop currentRunLoop] getCFRunLoop]);
+			break;
+		case PGServerStateStopped:
+			// quit the application
+			_returnValue = 0;
+			CFRunLoopStop([[NSRunLoop currentRunLoop] getCFRunLoop]);
+			break;
+	}
 }
 @end
 }}}
 
-You may also want to display output from the server on the screen:
+In this case, if the server attempts to start but there is already a running postgresql process, the server is restarted. Alternatively, if there was an error starting the server, or the server has been stopped, the run loop ends. Here is how you may want to implement the stop signal:
+
+{{{
+@implementation PGFoundationServer
+-(void)stop {
+	[[self server] stop];
+}
+@end
+}}}
+
+You may want to display output from the server on the screen. In which case, you can pick up messages from the server by implementing the delegate method:
 
 {{{
 @implementation PGFoundationServer
@@ -105,7 +132,7 @@ You may also want to display output from the server on the screen:
 @end
 }}}
 
-In the following sections, we will go into further details on using the framework.
+In the following sections, we will go into further details on using the framework. The code for creating a basic server is available in the `src/Examples/PGFoundationServer` directory.
 
 ===Starting the server===
 
