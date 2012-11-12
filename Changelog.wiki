@@ -1,9 +1,11 @@
 #summary Changes to PostgresqlKit
 #sidebar TableOfContents
 
+==November 12th 2012==
+
 Note: After a long hiatus, alpha005 will be released sometime towards the end of 2012 or early in 2013. Changes will include:
 
-  * Deprecated old frameworks
+  * Deprecated old frameworks, applications and preference pane
   * New frameworks PGServerKit and PGClientKit
   * New applications PGServer and PGClient as companions to above frameworks
   * Updated version of postgresql to 9.1.5
