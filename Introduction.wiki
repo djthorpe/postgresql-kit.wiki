@@ -1,4 +1,4 @@
-#summary Introduction to the postgreskit project
+#summary Introduction to the PostgresqlKit project
 #sidebar TableOfContents
 
 This set of frameworks and test applications provides a kit of frameworks and tools for deploying the PostgreSQL database on the Mac OS X operating system. For more information on PostgreSQL see: http://www.postgresql.org/.
