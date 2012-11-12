@@ -9,7 +9,8 @@ Storm (https://storm.canonical.com/) is probably the best example of how such a 
 PGStore -> Inherits from PGConnection
 
 PGStore* store = [PGStore connectWithURL:....];
-[store register:[Person class]];
+// register objects we're going to use with PGStore
+[store register:[Person class],nil];
 
 @implementation Person
 @property (readonly) PGStorePK* key;
@@ -22,6 +23,4 @@ me.name = @"David Thorpe";
 [store add:me];
 [store flush];
 }}}
-
-
 
