@@ -1,25 +1,23 @@
 #summary Framework for programmatically running a PostgreSQL server
 #sidebar TableOfContents
 
-This framework is used to start and stop a PostgresSQL server programatically, as a background thread to the main executing thread. You'd want to do this so that you can easily bundle a full SQL database with your application, without requiring the user to install a copy of PostgreSQL separately.
-
-The case for doing this is fairly limited, since you should run SQL database servers as server-processes rather than user-processes. But you may wish to have a feature-rich data storage engine in your user-space application (you could also use !CoreData or SQLite, of course). You should check out [PGServer] or "PGFoundationServer" example source code to see how you can use this framework in your own applications.
+This framework is used to start, stop and restart a PostgresSQL server programatically, as a background thread to the main executing thread. The case for doing this is fairly limited, since you should run SQL database servers as server-processes rather than user-processes. But you may wish to have a feature-rich data storage engine in your user-space application (you could also use !CoreData or SQLite, of course). You should check out [PGServer] or "PGFoundationServer" example source code to see how you can use this framework in your own applications.
 
 ==Compiling and using the Framework==
 
 The `PGServerKit.framework` is compiled from the XCode project, to produce a universal binary. It compiles postgresql and then embeds it within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
 
-To use the framework within your source code, create a controller class for the server (PGFoundationServer in this example). If you're creating a Foundation command-line tool, here is how your `main()` method might look:
+To use the framework within your source code, create a controller class for the server (the controller class is PGFoundationServer in this example). If you're creating a Foundation command-line tool, here is how your `main()` method might look:
 
 {{{
 #import <Foundation/Foundation.h>
-#import <PGServerKit/PGServerKit.h>
+#import "PGFoundationServer.h"
 
 int main(int argc, char** argv) {
   int returnValue = 0;
   @autoreleasepool {
     app = [[PGFoundationServer alloc] init];
-    returnValue = [app runLoop];
+    returnValue = [app start];
   }
   return returnValue;
 }
@@ -27,8 +25,9 @@ int main(int argc, char** argv) {
 
 The `init` method for the application class should create a server object pointing to a particular data folder:
 
-There should be a property which returns a server object linked to a particular data directory:
 {{{
+#import <PGServerKit/PGServerKit.h>
+
 @implementation PGFoundationServer
 -(id)init {
   self = [super init];
@@ -40,14 +39,13 @@ There should be a property which returns a server object linked to a particular 
 @end
 }}}
 
-This data path does not necessarily need to contain an existing set of data, since one of the tasks of PGServer is to initialize the data directory, but the folder must be writable.
+This data path does not necessarily need to contain an existing set of data, since one of the tasks of PGServer is to initialize the data directory, but the folder must be writable. Here's an example method which can return a data path under the user's `~/Library/Application Support` folder:
 
 {{{
 @implementation PGFoundationServer
 -(NSString* )dataPath {
         NSString* theIdent = @"PostgreSQL";
         NSArray* theApplicationSupportDirectory = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask, YES);
-        NSParameterAssert([theApplicationSupportDirectory count]);
         return [[theApplicationSupportDirectory objectAtIndex:0] stringByAppendingPathComponent:theIdent];
 }
 @end
@@ -58,8 +56,7 @@ A run loop is required since PGServer currently uses timing mechanisms to check 
 {{{
 @implementation PGFoundationServer
 
--(void)runLoop {
-  [[self server] setDelegate:self];
+-(void)start {
   double resolution = 300.0;
   BOOL isRunning;
   do {
@@ -72,8 +69,31 @@ A run loop is required since PGServer currently uses timing mechanisms to check 
 
 Once a run loop is in place, it is possible to `start`, `stop`, `restart` and `reload` the server at will. These methods all signal the server and return immediately (they do not block). But they do return a success condition only when the signaling could be performed successfully.
 
-To determine if an operation was successful, check the `state` of the PGServer object occasionally. You can do this by polling or by implementing the delegate method `pgserverStateChange:`.
+To determine if an operation was successful, check the `state` of the PGServer object occasionally. You can do this by polling or by implementing the delegate method `pgserverStateChange:`. Here's some example code which triggers based on the changing state of the PGServer object:
 
+{{{
+@implementation PGFoundationServer
+-(void)start {
+  [[self server] setDelegate:self];
+  ...
+}
+
+-(void)pgserverStateChange:(PGServer* )sender {
+  switch([sender state]) {
+    case PGServerStateAlreadyRunning:
+      // server badly stopped last time, quit application
+      break;
+    case PGServerStateUnknown:
+      // attempt to start the server
+      [[self server] start];
+      break;
+    case PGServerStateStopped:
+      // end the run loop
+      CFRunLoopStop([[NSRunLoop currentRunLoop] getCFRunLoop]);
+      break;
+  }
+}
+}}}
 
 ===Starting the server===
 
