@@ -3,7 +3,7 @@
 
 This framework is used to start and stop a PostgresSQL server programatically, as a background thread to the main executing thread. You'd want to do this so that you can easily bundle a full SQL database with your application, without requiring the user to install a copy of PostgreSQL separately.
 
-The case for doing this is fairly limited, since you should run SQL database servers as server-processes rather than user-processes. But you may wish to have a feature-rich data storage engine in your user-space application (you could also use !CoreData or SQLite). You should check out [PGServer] or "PGFoundationServer" example source code to see how you can use this framework in your own applications.
+The case for doing this is fairly limited, since you should run SQL database servers as server-processes rather than user-processes. But you may wish to have a feature-rich data storage engine in your user-space application (you could also use !CoreData or SQLite, of course). You should check out [PGServer] or "PGFoundationServer" example source code to see how you can use this framework in your own applications.
 
 ==Compiling and using the Framework==
 
