@@ -2,3 +2,28 @@
 #sidebar TableOfContents
 
 This is a framework for implementation of persistent objects in Objective-C. The idea is that you rapidly prototype your data model in Objective-C, and then use this framework for loading and saving the data within the objects.
+
+Storm (https://storm.canonical.com/) is probably the best example of how such a framework might work.
+
+PGStore -> Inherits from PGConnection
+
+PGStore* store = [PGStore connectWithURL:.... catalog:@"...."];
+[store register:[Person class]];
+
+@implementation Person
+@property (readonly) PGStorePK* key;
+@property NSString* name;
+@end
+
+Person* me = [[Person alloc] init];
+me.name = @"David Thorpe";
+
+[store add:me];
+[store flush];
+
+
+
+
+
+
+
