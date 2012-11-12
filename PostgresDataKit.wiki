@@ -8,7 +8,7 @@ Storm (https://storm.canonical.com/) is probably the best example of how such a 
 {{{
 PGStore -> Inherits from PGConnection
 
-PGStore* store = [PGStore connectWithURL:.... catalog:@"...."];
+PGStore* store = [PGStore connectWithURL:....];
 [store register:[Person class]];
 
 @implementation Person
@@ -22,8 +22,6 @@ me.name = @"David Thorpe";
 [store add:me];
 [store flush];
 }}}
-
-
 
 
 
