@@ -5,6 +5,7 @@ This is a framework for implementation of persistent objects in Objective-C. The
 
 Storm (https://storm.canonical.com/) is probably the best example of how such a framework might work.
 
+{{{
 PGStore -> Inherits from PGConnection
 
 PGStore* store = [PGStore connectWithURL:.... catalog:@"...."];
@@ -20,8 +21,7 @@ me.name = @"David Thorpe";
 
 [store add:me];
 [store flush];
-
-
+}}}
 
 
 
