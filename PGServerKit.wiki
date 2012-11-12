@@ -9,7 +9,7 @@ The case for doing this is fairly limited, since you should run SQL database ser
 
 The `PGServerKit.framework` is compiled from the XCode project, to produce a universal binary. It compiles postgresql and then embeds it within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
 
-To use the framework within your source code, include the header file and make an application class, which creates and starts a run loop:
+To use the framework within your source code, create a controller class for the server (PGFoundationServer in this example). If you're creating a Foundation command-line tool, here is how your `main()` method might look:
 
 {{{
 #import <Foundation/Foundation.h>
