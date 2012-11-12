@@ -1,1 +1,202 @@
-#summary Embedded PostgreSQL server framework
+#summary Framework for programmatically running a PostgreSQL server
+#sidebar TableOfContents
+
+This framework is used to start and stop a PostgresSQL server programatically, as a background thread to the main executing thread. You'd want to do this so that you can easily bundle a full SQL database with your application, without requiring the user to install a copy of PostgreSQL separately.
+
+The case for doing this is fairly limited, since you should run SQL database servers as server-processes rather than user-processes. But you may wish to have a feature-rich data storage engine in your user-space application (you could also use CoreData or SQLite). You should check out [PGServer] or "PGFoundationServer" example source code to see how you can use this framework in your own applications.
+
+==Compiling and using the Framework==
+
+The `PGServerKit.framework` is compiled from the XCode project, to produce a universal binary. It compiles postgresql and then embeds it within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
+
+To use the framework within your source code, include the header file and make an application class, which creates and starts a run loop:
+
+{{{
+#import <Foundation/Foundation.h>
+#import <PGServerKit/PGServerKit.h>
+
+int main(int argc, char** argv) {
+  int returnValue = 0;
+  @autoreleasepool {
+    app = [[PGFoundationServer alloc] init];
+    returnValue = [app runLoop];
+  }
+  return returnValue;
+}
+}}}
+
+The `init` method for the application class should create a server object pointing to a particular data folder:
+
+There should be a property which returns a server object linked to a particular data directory:
+{{{
+@implementation PGFoundationServer
+-(id)init {
+  self = [super init];
+  if(self) {
+    [self setServer:[PGServer serverWithDataPath:[self dataPath]];
+  }
+  return self;
+}
+@end
+}}}
+
+This data path does not necessarily need to contain an existing set of data, since one of the tasks of PGServer is to initialize the data directory, but the folder must be writable.
+
+{{{
+@implementation PGFoundationServer
+-(NSString* )dataPath {
+        NSString* theIdent = @"PostgreSQL";
+        NSArray* theApplicationSupportDirectory = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask, YES);
+        NSParameterAssert([theApplicationSupportDirectory count]);
+        return [[theApplicationSupportDirectory objectAtIndex:0] stringByAppendingPathComponent:theIdent];
+}
+@end
+}}}
+
+A run loop is required since PGServer currently uses timing mechanisms to check on the status of the server occasionally. For Cocoa applications, there is an implicit run loop. However, for Foundation (command line) applications you will need to create your own run loop. Here is a method which initiates a run loop:
+
+{{{
+@implementation PGFoundationServer
+
+-(void)runLoop {
+  [[self server] setDelegate:self];
+  double resolution = 300.0;
+  BOOL isRunning;
+  do {
+    NSDate* theNextDate = [NSDate dateWithTimeIntervalSinceNow:resolution]; 
+    isRunning = [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:theNextDate]; 
+   } while(isRunning==YES); 
+}
+@end
+}}}
+
+Once a run loop is in place, it is possible to `start`, `stop`, `restart` and `reload` the server at will. These methods all signal the server and return immediately (they do not block). But they do return a success condition only when the signaling could be performed successfully.
+
+To determine if an operation was successful, check the `state` of the PGServer object occasionally. You can do this by polling or by implementing the delegate method `pgserverStateChange:`.
+
+
+===Starting the server===
+
+The server requires an area of disk for the storage of the data, which is passed as an argument to the method "startWithDataPath". There are two modes of operation for the server:
+
+  * Using socket-based communication, which allows any application on your local computer to access the server
+
+  * Using network-based communication, which allows any network-connected host to access the server
+
+You should always set the 'port' for the server before starting, irrespective of the mode of operation you are using (the port is used by socket-based communication too). The default port is 5432.
+
+If you wish to do network-based communication, you can set the hostname before you start it. In this mode, the server also registers itself with Bonjour to ensure easy discovery by remote clients on your local network.
+
+Here's an example of socket-based communication:
+
+{{{
+-(BOOL)startServerWithDataPath:(NSString* )theDataPath {
+  [[FLXPostgresServer sharedServer] setPort:9001];
+  return [[FLXPostgresServer sharedServer] startWithDataPath:theDataPath];
+}
+
+-(void)stopServer {
+  [[[FLXPostgresServer sharedServer] stop];
+}}}
+
+...and here's the way to start the server with network-based communication:
+
+{{{
+-(BOOL)startServerWithDataPath:(NSString* )theDataPath {
+  [[FLXPostgresServer sharedServer] setPort:9001];
+  [[FLXPostgresServer sharedServer] setHostname:@"*"];
+  return [[FLXPostgresServer sharedServer] startWithDataPath:theDataPath];
+}
+}}}
+
+As well as setting the hostname as "`*`" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to.
+
+When you send a start or stop message to the shared server object, the actual starting and stopping is done in the background, and a state variable is maintained. The `startWithDataPath` and `stop` methods return a boolean success condition based on whether it's actually possible to initiate performing the operation.
+
+The state of the server can be determined using the `[[FLXPostgresServer sharedServer] state]` and `[[FLXPostgresServer sharedServer] stateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
+
+ * `FLXServerStateUnknown` - State of the server is unknown, but treat this as meaning 'stopped'
+ * `FLXServerStateAlreadyRunning` - Attempt made to start server, but already running. Treat as meaning 'started'
+ * `FLXServerStateIgnition` - The first phase of starting the server has been reached
+ * `FLXServerStateInitializing` - Server is being initialized for the first time (data directory is being populated) during startup
+ * `FLXServerStateStarting` - Server is starting up
+ * `FLXServerStateStartingError` - Server was being started up, but an error occured. Treat as meaning 'stopped'.
+ * `FLXServerStateStarted` - Server has been started up and is now ready to accept connections
+ * `FLXServerStateStopping` - Server is being stopped
+ * `FLXServerStateStopped` - Server has been stopped
+
+
+===Returning information about the server===
+
+The following methods provide information on the server:
+
+ * `[[FLXPostgresServer sharedServer] dataPath]` - returns the location of the server data. The data is stored under a subdirectory 'data' of this path.
+
+ * `[[FLXPostgresServer sharedServer] hostname]` - currently bound network port, or nil if the server is socket-based only.
+
+ * `[[FLXPostgresServer sharedServer] hostname]` - the version of the running server, as a string
+
+ * `[[FLXPostgresServer sharedServer] port]` - the network port the server is running on
+
+ * `[FLXPostgresServer defaultPort]` - the default postgresql port, which is usually 5432
+
+ * `[FLXPostgresServer superUsername]` - the name used as superuser for the database, which is usually postgresql
+
+
+===Implementing a delegate===
+
+You should set a delegate as both starting and stopping is done in the background, and you will want to receive messages on what is going on. As the state of the server changes, the delegate method serverStateDidChange is called. You can then programmatically determine if the server is ready to accept client connections using the method `[[FLXPostgresServer sharedServer] isRunning]`.
+
+The methods you may want to implement are:
+
+{{{
+@interface NSObject (FLXServerDelegate)
+-(void)serverMessage:(NSString* )theMessage;
+-(void)serverStateDidChange:(NSString* )theMessage;
+@end
+}}}
+
+Use the method `[[FLXPostgresServer sharedServer] setDelegate]` to actually set the delegate.
+
+===Access control===
+
+By default, the server is available to all locally running processes and/or all remote clients, depending on whether the hostname is set. In addition, any local user is 'trusted' without requiring password. Access control will need to be implemented to ensure that access to the server instance is secured. This will be available in a future release.
+
+===Performing backups===
+
+You can perform backups of server data in foreground or background, but you will need to reserve enough space for the backup beforehand. Presently, the backup files are compressed in *gzip* format as one large file. In the future, it's likely that the backup system may split the data into 1GB chunks. There is no need to stop the server to perform the backup.
+
+The two methods for performing backups are `[[FLXPostgresServer sharedServer] backupToFolderPath:superPassword:]` and `[[FLXPostgresServer sharedServer] backupInBackgroundToFolderPath:superPassword:]`. The former method returns the path to the backup file, and the latter method returns a boolean value indicating the successful initiation of the backup. Filenames for the backups are auto-generated, and usually end with a `.sql.gz` suffix.
+
+The delegate method `backupStateDidChange:` is called when the backup begins and ends:
+
+{{{
+@interface NSObject (FLXServerDelegate)
+-(void)backupStateDidChange:(NSString* )theMessage;
+@end
+}}}
+
+The state of the backup process can be determined using the `[[FLXPostgresServer sharedServer] backupState]` and `[[FLXPostgresServer sharedServer] backupStateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
+
+ * `FLXBackupStateIdle` - Backup is not running
+ * `FLXBackupStateRunning` - Backup is in progress
+ * `FLXBackupStateError` - Backup did not complete successfully and is aborted
+
+Additional messages from the backup process are sent to the delegate using the method `serverMessage`.
+
+===Examples===
+
+There are two examples of embedding a server, which re part of the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is '!EmbeddedServer' which is much simpler. For more information on the methods implemented by FLXPostgresServer, please see the header file `FLXPostgresServer.h`.
+
+===Limitations===
+
+There are some limitations and future enhancements. Let me know what's important to you and I will take a look.
+
+ * No restart method
+ * Need to look at how to implement things like max_connections, etc
+ * Shared memory issues? Are there any, especially as max_connections becomes configurable
+ * Split backups into smaller pieces (1GB files)
+ * Access control
+ * SSL connections
+ * Clustering and master/slave configurations
+ * Report back information on performance, or is that a client task?
