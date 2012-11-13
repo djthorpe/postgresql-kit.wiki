@@ -160,6 +160,20 @@ The first of these methods will signal the server to start, allowing access to t
 
 As well as setting the network binding as "`*`" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to.
 
+==Stopping, reloading and restarting==
+
+You can use the following methods to perform other server operations:
+
+{{{
+@interface PGServer
+-(BOOL)stop;
+-(BOOL)restart;
+-(BOOL)reload;
+@end
+}}}
+
+Again, these generally return directly with a success condition, but the state of the server will change in the background to reflect progress of completion. The `reload` method will simply ask the server to reload the configuration files, whereas `restart` will stop and then start the server. You will want to use the former method for certain configuration file changes, and the latter for others.
+
 ==Server state==
 
 When you send a `start`, `stop`, `reload` or `restart` message to the server object, the state of the server should change. The state of the server can be determined using the `state` method, which return an enumeration of type `PGServerState`. An english-language version of the state can be determined using the `stateAsString` class method. The values of PGServerState are:
