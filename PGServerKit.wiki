@@ -146,7 +146,7 @@ There are three methods for starting the server:
 @end
 }}}
 
-The first of these methods will signal the server to start, allowing access to the database through local socket-based communication only (no access via the network). The second is similar, but uses a custom PostgreSQL port number for communication. The third version binds the server to a network interface. You can bind to all network interfaces using "*" as the parameter. To use the default PostgreSQL port use the global variable `PGServerDefaultPort` (the default port is usually 5432). Here are some examples:
+The first of these methods will signal the server to start, allowing access to the database through local socket-based communication only (no access via the network). The second is similar, but uses a custom PostgreSQL port number for communication. The third version binds the server to a network interface. You can bind to all network interfaces using "`*`" as the network binding parameter. To use the default PostgreSQL port use the global variable `PGServerDefaultPort` (the default port is usually 5432). Here are some examples:
 
 {{{
   // start server with local communication only
@@ -160,20 +160,17 @@ As well as setting the network binding as "`*`" (which binds the server to every
 
 ===Server state===
 
-When you send a start or stop message to the shared server object, the actual starting and stopping is done in the background, and a state variable is maintained. The `startWithDataPath` and `stop` methods return a boolean success condition based on whether it's actually possible to initiate performing the operation.
+When you send a `start`, `stop`, `reload` or `restart` message to the server object, the state of the server should change. The state of the server can be determined using the `state` method, which return an enumeration of type `PGServerState`. An english-language version of the state can be determined using the `stateAsString` class method. The values of PGServerState are:
 
-The state of the server can be determined using the `[[FLXPostgresServer sharedServer] state]` and `[[FLXPostgresServer sharedServer] stateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
-
- * `FLXServerStateUnknown` - State of the server is unknown, but treat this as meaning 'stopped'
- * `FLXServerStateAlreadyRunning` - Attempt made to start server, but already running. Treat as meaning 'started'
- * `FLXServerStateIgnition` - The first phase of starting the server has been reached
- * `FLXServerStateInitializing` - Server is being initialized for the first time (data directory is being populated) during startup
- * `FLXServerStateStarting` - Server is starting up
- * `FLXServerStateStartingError` - Server was being started up, but an error occured. Treat as meaning 'stopped'.
- * `FLXServerStateStarted` - Server has been started up and is now ready to accept connections
- * `FLXServerStateStopping` - Server is being stopped
- * `FLXServerStateStopped` - Server has been stopped
-
+ * `PGServerStateUnknown` - State of the server is unknown, but treat this as meaning 'stopped'
+ * `PGServerStateAlreadyRunning` - Attempt made to start server, but already running. Treat as meaning 'started'
+ * `PGServerStateIgnition` - The first phase of starting the server has been reached
+ * `PGServerStateInitializing` - Server is being initialized for the first time (data directory is being populated) during startup
+ * `PGServerStateStarting` - Server is starting up
+ * `PGServerStateError` - Server was being started up, but an error occured. Treat as meaning 'stopped'.
+ * `PGServerStateStarted` - Server has been started up and is now ready to accept connections
+ * `PGServerStateStopping` - Server is being stopped
+ * `PGServerStateStopped` - Server has been stopped
 
 ===Returning information about the server===
 
