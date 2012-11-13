@@ -29,3 +29,40 @@ int main(int argc, char** argv) {
 }
 
 }}}
+
+Connection URL's can use any form described [http://www.postgresql.org/docs/9.2/static/libpq-connect.html here]. The method can be set as:
+
+  * `postgresql://` and `pgsql://` sets `sslmode` as `prefer`
+  * `postgresqls://` and `pgsqls://` sets `sslmode` as `require`
+
+For example, here are some connection URI's:
+
+{{{
+postgresql://user@:56/database
+pgsqls://other@localhost/otherdb?connect_timeout=10
+}}}
+
+It is suggested to disallow storing or passing the password as part of the URI connection information. If you need to pass a password into the connection flow, then implement the delegate `connectionPasswordForParameters:` instead.
+
+To perform a simple query, it's possible to use an `execute` method. For example,
+
+{{{
+#import <PGClientKit/PGClientKit.h>
+
+int main(int argc, char** argv) {
+  @autoreleasepool {
+    PGConnection* db = [[PGConnection alloc] init];
+    NSURL dbi = [NSURL URLWithString:@"pgsql://user@localhost/database/"];
+    if([db connectWithURL:dbi error:&error]==NO) {
+      NSLog(@"Error: %@",error);
+      return -1;
+    }
+    // assume connected here, perform actions
+    PGResult* result = [db execute:@"SELECT * FROM users" error:nil];
+    if(result) {
+        ....
+    }
+  }
+  return 0;
+}
+}}}
