@@ -202,12 +202,16 @@ The following properties provide information on the server:
 @property (readonly) NSUInteger port;  // server port
 @property (readonly) int pid;  // process identifier
 @property (readonly) NSTimeInterval uptime;  // uptime for the server in seconds
+
+// return english-language version of the server state
++(NSString* )stateAsString:(PGServerState)theState;
+
 @end
 }}}
 
 ==Implementing a delegate==
 
-Your delegate should implement the `<PGServerDelegate>` protocol:
+Your delegate should implement option methods in the `<PGServerDelegate>` protocol:
 
 {{{
 @protocol PGServerDelegate <NSObject>
