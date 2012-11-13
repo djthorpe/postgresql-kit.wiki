@@ -211,7 +211,7 @@ The following properties provide information on the server:
 
 ==Implementing a delegate==
 
-Your delegate should implement option methods in the `<PGServerDelegate>` protocol:
+Your delegate should implement optional methods in the `<PGServerDelegate>` protocol:
 
 {{{
 @protocol PGServerDelegate <NSObject>
@@ -306,14 +306,15 @@ Additional messages from the backup process are sent to the delegate using the m
 
 ==Examples==
 
-There are two examples of embedding a server, which are part of the XCode project. The first is the PGServer which demonstrates all the features of embedding a server in a Cocoa application, and includes demonstrations of all the features of !PGServerKit. The second is !PGFoundationServer which is much simpler and shorter.
+There are two examples of embedding a server, which are part of the XCode project. The first is the [PGServer] which demonstrates all the features of embedding a server in a Cocoa application, and includes demonstrations of all the features of PGServerKit. The second is [http://code.google.com/p/postgres-kit/source/browse/#svn%2Ftrunk%2Fsrc%2FExample%2FPGFoundationServer PGFoundationServer]
+which is a much simpler command-line example.
 
 ==Limitations==
 
 There are some limitations and future enhancements. Let me know what's important to you and I will take a look.
 
+ * Access control (TBD)
+ * SSL connections (TBD)
  * Shared memory issues? Are there any, especially as max_connections becomes configurable
  * Split backups into smaller pieces (1GB files)
- * Access control
- * SSL connections
  * Clustering and master/slave configurations
