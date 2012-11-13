@@ -238,11 +238,15 @@ After writing the configuration, the server will need to be reloaded or restarte
 @end
 }}}
 
-For more information on the settings, see "http://www.postgresql.org/docs/9.1/static/runtime-config.html"
+For more information on the settings, see "http://www.postgresql.org/docs/9.1/static/runtime-config.html". See the sample code in `PGFoundationServer` to see how to read and write information in the configuration file.
 
 ===Access control===
 
 By default, the server is available to all locally running processes and/or all remote clients, depending on whether the hostname is set. In addition, any local user is 'trusted' without requiring password. Access control will need to be implemented to ensure that access to the server instance is secured. This will be available in a future release.
+
+===Encrypted data transfer===
+
+TBD
 
 ===Performing backups===
 
@@ -268,7 +272,7 @@ Additional messages from the backup process are sent to the delegate using the m
 
 ===Examples===
 
-There are two examples of embedding a server, which re part of the XCode project. The first is the 'PostgresPrefPane' which demonstrates all the features of embedding a server, but this is a complicated example. The second is '!EmbeddedServer' which is much simpler. For more information on the methods implemented by FLXPostgresServer, please see the header file `FLXPostgresServer.h`.
+There are two examples of embedding a server, which are part of the XCode project. The first is the PGServer which demonstrates all the features of embedding a server in a Cocoa application, and includes demonstrations of all the features of !PGServerKit. The second is !PGFoundationServer which is much simpler and shorter.
 
 ===Limitations===
 
