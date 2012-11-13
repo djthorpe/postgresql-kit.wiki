@@ -136,39 +136,29 @@ In the following sections, we will go into further details on using the framewor
 
 ===Starting the server===
 
-The server requires an area of disk for the storage of the data, which is passed as an argument to the method "startWithDataPath". There are two modes of operation for the server:
-
-  * Using socket-based communication, which allows any application on your local computer to access the server
-
-  * Using network-based communication, which allows any network-connected host to access the server
-
-You should always set the 'port' for the server before starting, irrespective of the mode of operation you are using (the port is used by socket-based communication too). The default port is 5432.
-
-If you wish to do network-based communication, you can set the hostname before you start it. In this mode, the server also registers itself with Bonjour to ensure easy discovery by remote clients on your local network.
-
-Here's an example of socket-based communication:
+There are three methods for starting the server:
 
 {{{
--(BOOL)startServerWithDataPath:(NSString* )theDataPath {
-  [[FLXPostgresServer sharedServer] setPort:9001];
-  return [[FLXPostgresServer sharedServer] startWithDataPath:theDataPath];
-}
-
--(void)stopServer {
-  [[[FLXPostgresServer sharedServer] stop];
+@interface PGServer
+-(BOOL)start;
+-(BOOL)startWithPort:(NSUInteger)port; 
+-(BOOL)startWithNetworkBinding:(NSString* )hostname port:(NSUInteger)port;
+@end
 }}}
 
-...and here's the way to start the server with network-based communication:
+The first of these methods will signal the server to start, allowing access to the database through local socket-based communication only (no access via the network). The second is similar, but uses a custom PostgreSQL port number for communication. The third version binds the server to a network interface. You can bind to all network interfaces using "*" as the parameter. To use the default PostgreSQL port use the global variable `PGServerDefaultPort` (the default port is usually 5432). Here are some examples:
 
 {{{
--(BOOL)startServerWithDataPath:(NSString* )theDataPath {
-  [[FLXPostgresServer sharedServer] setPort:9001];
-  [[FLXPostgresServer sharedServer] setHostname:@"*"];
-  return [[FLXPostgresServer sharedServer] startWithDataPath:theDataPath];
-}
+  // start server with local communication only
+  [server start];
+
+  // start server and bind to all network interfaces with standard port
+  [server startWithNetworkBinding:@"*" port:PGServerDefaultPort];
 }}}
 
-As well as setting the hostname as "`*`" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to.
+As well as setting the network binding as "`*`" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to.
+
+===Server state===
 
 When you send a start or stop message to the shared server object, the actual starting and stopping is done in the background, and a state variable is maintained. The `startWithDataPath` and `stop` methods return a boolean success condition based on whether it's actually possible to initiate performing the operation.
 
