@@ -201,7 +201,19 @@ Your delegate should implement the `<PGServerDelegate>` protocol:
 @end
 }}}
 
-The first method is called by the server whenever the server state changes. The second method is called when the server emits a message.
+The first method is called by the server whenever the server state changes. The second method is called when the server emits a message. Here is an example of implementing these methods:
+
+{{{
+@implementation PGFoundationServer
+-(void)pgserver:(PGServer* )server message:(NSString* )message {
+	printf("%s\n",[message UTF8String]);
+}
+
+-(void)pgserverStateChange:(PGServer* )sender {
+	printf("Server state change: %s\n",[[PGServer stateAsString:[sender state]] UTF8String]);
+}
+@end
+}}}
 
 ===Configuration===
 
