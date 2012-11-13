@@ -163,46 +163,45 @@ As well as setting the network binding as "`*`" (which binds the server to every
 When you send a `start`, `stop`, `reload` or `restart` message to the server object, the state of the server should change. The state of the server can be determined using the `state` method, which return an enumeration of type `PGServerState`. An english-language version of the state can be determined using the `stateAsString` class method. The values of PGServerState are:
 
  * `PGServerStateUnknown` - State of the server is unknown, but treat this as meaning 'stopped'
- * `PGServerStateAlreadyRunning` - Attempt made to start server, but already running. Treat as meaning 'started'
- * `PGServerStateIgnition` - The first phase of starting the server has been reached
+ * `PGServerStateAlreadyRunning` - Attempt made to start server, but already running.
  * `PGServerStateInitializing` - Server is being initialized for the first time (data directory is being populated) during startup
  * `PGServerStateStarting` - Server is starting up
  * `PGServerStateError` - Server was being started up, but an error occured. Treat as meaning 'stopped'.
- * `PGServerStateStarted` - Server has been started up and is now ready to accept connections
+ * `PGServerStateRunning` - Server has been started up and is now ready to accept connections
  * `PGServerStateStopping` - Server is being stopped
+ * `PGServerStateRestart` - Server is being restarted
  * `PGServerStateStopped` - Server has been stopped
+
+There are various other states that occur, but they are only transient. Once the server has reached state `PGServerStateRunning` or `PGServerStateAlreadyRunning`  the `pid`, `hostname` and `port` properties will be set.
 
 ===Returning information about the server===
 
-The following methods provide information on the server:
-
- * `[[FLXPostgresServer sharedServer] dataPath]` - returns the location of the server data. The data is stored under a subdirectory 'data' of this path.
-
- * `[[FLXPostgresServer sharedServer] hostname]` - currently bound network port, or nil if the server is socket-based only.
-
- * `[[FLXPostgresServer sharedServer] hostname]` - the version of the running server, as a string
-
- * `[[FLXPostgresServer sharedServer] port]` - the network port the server is running on
-
- * `[FLXPostgresServer defaultPort]` - the default postgresql port, which is usually 5432
-
- * `[FLXPostgresServer superUsername]` - the name used as superuser for the database, which is usually postgresql
-
-
-===Implementing a delegate===
-
-You should set a delegate as both starting and stopping is done in the background, and you will want to receive messages on what is going on. As the state of the server changes, the delegate method serverStateDidChange is called. You can then programmatically determine if the server is ready to accept client connections using the method `[[FLXPostgresServer sharedServer] isRunning]`.
-
-The methods you may want to implement are:
-
+The following properties provide information on the server:
 {{{
-@interface NSObject (FLXServerDelegate)
--(void)serverMessage:(NSString* )theMessage;
--(void)serverStateDidChange:(NSString* )theMessage;
+@interface PGServer
+@property (readonly) NSString* version;  // server version
+@property (readonly) PGServerState state;  // server state
+@property (readonly) NSString* dataPath;  // location of data
+@property (readonly) NSString* hostname;  // bound network address
+@property (readonly) NSUInteger port;  // server port
+@property (readonly) int pid;  // process identifier
+@property (readonly) NSTimeInterval uptime;  // uptime for the server in seconds
 @end
 }}}
 
-Use the method `[[FLXPostgresServer sharedServer] setDelegate]` to actually set the delegate.
+===Implementing a delegate===
+
+Your delegate should implement the `<PGServerDelegate>` protocol:
+
+{{{
+@protocol PGServerDelegate <NSObject>
+@optional
+-(void)pgserverStateChange:(PGServer* )sender;
+-(void)pgserver:(PGServer* )sender message:(NSString* )message;
+@end
+}}}
+
+The first method is called by the server whenever the server state changes. The second method is called when the server emits a message.
 
 ===Access control===
 
