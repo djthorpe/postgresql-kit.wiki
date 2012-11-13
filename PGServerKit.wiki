@@ -5,7 +5,7 @@ This framework is used to start, stop and restart a PostgresSQL server programat
 
 <wiki:toc max_depth="3" />
 
-=An Introduction to compiling and using the framework=
+==An Introduction to compiling and using the framework==
 
 The `PGServerKit.framework` is compiled from the XCode project, to produce a universal binary. It compiles postgresql and then embeds it within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
 
@@ -136,7 +136,7 @@ You may want to display output from the server on the screen. In which case, you
 
 In the following sections, we will go into further details on using the framework. The code for creating a basic server is available in the `src/Examples/PGFoundationServer` directory.
 
-===Starting the server===
+==Starting the server==
 
 There are three methods for starting the server:
 
@@ -160,7 +160,7 @@ The first of these methods will signal the server to start, allowing access to t
 
 As well as setting the network binding as "`*`" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to.
 
-===Server state===
+==Server state==
 
 When you send a `start`, `stop`, `reload` or `restart` message to the server object, the state of the server should change. The state of the server can be determined using the `state` method, which return an enumeration of type `PGServerState`. An english-language version of the state can be determined using the `stateAsString` class method. The values of PGServerState are:
 
@@ -176,7 +176,7 @@ When you send a `start`, `stop`, `reload` or `restart` message to the server obj
 
 There are various other states that occur, but they are only transient. Once the server has reached state `PGServerStateRunning` or `PGServerStateAlreadyRunning`  the `pid`, `hostname` and `port` properties will be set.
 
-===Returning information about the server===
+==Returning information about the server==
 
 The following properties provide information on the server:
 {{{
@@ -191,7 +191,7 @@ The following properties provide information on the server:
 @end
 }}}
 
-===Implementing a delegate===
+==Implementing a delegate==
 
 Your delegate should implement the `<PGServerDelegate>` protocol:
 
@@ -217,7 +217,7 @@ The first method is called by the server whenever the server state changes. The 
 @end
 }}}
 
-===Configuration===
+==Configuration==
 
 The server configuration file is kept in the data folder in a file named `postgres.conf`, and can be edited directly or manipulated through a `PGServerPreferences` object. The following method is used to obtain the configuration:
 
@@ -254,15 +254,17 @@ After writing the configuration, the server will need to be reloaded or restarte
 
 For more information on the settings, see "http://www.postgresql.org/docs/9.1/static/runtime-config.html". See the sample code in `PGFoundationServer` to see how to read and write information in the configuration file.
 
-===Access control===
+==Access control==
 
 By default, the server is available to all locally running processes and/or all remote clients, depending on whether the hostname is set. In addition, any local user is 'trusted' without requiring password. Access control will need to be implemented to ensure that access to the server instance is secured. This will be available in a future release.
 
-===Encrypted data transfer===
+TBD
+
+==Encrypted data transfer==
 
 TBD
 
-===Performing backups===
+==Performing backups==
 
 You can perform backups of server data in foreground or background, but you will need to reserve enough space for the backup beforehand. Presently, the backup files are compressed in *gzip* format as one large file. In the future, it's likely that the backup system may split the data into 1GB chunks. There is no need to stop the server to perform the backup.
 
@@ -284,11 +286,11 @@ The state of the backup process can be determined using the `[[FLXPostgresServer
 
 Additional messages from the backup process are sent to the delegate using the method `serverMessage`.
 
-===Examples===
+==Examples==
 
 There are two examples of embedding a server, which are part of the XCode project. The first is the PGServer which demonstrates all the features of embedding a server in a Cocoa application, and includes demonstrations of all the features of !PGServerKit. The second is !PGFoundationServer which is much simpler and shorter.
 
-===Limitations===
+==Limitations==
 
 There are some limitations and future enhancements. Let me know what's important to you and I will take a look.
 
