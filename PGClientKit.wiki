@@ -1,0 +1,31 @@
+#summary Framework for connecting to and querying PostgreSQL servers
+#sidebar TableOfContents
+
+This framework is use for communication with a PostgreSQL server from your Cocoa or iOS-based application. It uses the PostgreSQL library `libpq` to do most of the work, but also provides a bridge between PostgreSQL data types and NSObject data types (see below for what is supported).
+
+*This framework is currently in development*
+
+<wiki:toc max_depth="3" />
+
+==Compiling and using the Framework==
+
+The `PGClientKit.framework` is compiled from the XCode project, to produce frameworks for Mac and iOS targets, It embeds the PostgreSQL libraries within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
+
+To use the framework within your source code, include the header file and create a PGConnection object:
+
+{{{
+#import <PGClientKit/PGClientKit.h>
+
+int main(int argc, char** argv) {
+  @autoreleasepool {
+    PGConnection* db = [[PGConnection alloc] init];
+    NSURL dbi = [NSURL URLWithString:@"pgsql://user@localhost/database/"];
+    if([db connectWithURL:dbi error:&error]==NO) {
+      NSLog(@"Error: %@",error);
+    }
+    // assume connected here, perform actions
+    ...   
+  }
+}
+
+}}}
