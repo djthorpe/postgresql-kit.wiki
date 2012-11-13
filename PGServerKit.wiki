@@ -134,7 +134,7 @@ You may want to display output from the server on the screen. In which case, you
 @end
 }}}
 
-In the following sections, we will go into further details on using the framework. The code for creating a basic server is available in the `src/Examples/PGFoundationServer` directory.
+In the following sections, we will go into further details on using the framework. The code for creating a basic server is available in the [http://code.google.com/p/postgres-kit/source/browse/#svn%2Ftrunk%2Fsrc%2FExample%2FPGFoundationServer source code].
 
 ==Starting the server==
 
