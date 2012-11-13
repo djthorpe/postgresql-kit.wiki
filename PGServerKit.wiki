@@ -237,11 +237,8 @@ There are two examples of embedding a server, which re part of the XCode project
 
 There are some limitations and future enhancements. Let me know what's important to you and I will take a look.
 
- * No restart method
- * Need to look at how to implement things like max_connections, etc
  * Shared memory issues? Are there any, especially as max_connections becomes configurable
  * Split backups into smaller pieces (1GB files)
  * Access control
  * SSL connections
  * Clustering and master/slave configurations
- * Report back information on performance, or is that a client task?
