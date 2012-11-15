@@ -23,6 +23,6 @@ me.name = @"David Thorpe";
 [store add:me];
 [store flush];
 
-PGArray* objs = [store fetch:[Person class]];
+PGArray* objs = [store fetch:[Person class] where:[PGPredicate predicate:@"name='David Thorpe'"]];
 
 }}}
