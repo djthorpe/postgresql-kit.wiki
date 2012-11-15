@@ -12,7 +12,7 @@ PGStore* store = [PGStore connectWithURL:....];
 // register objects we're going to use with PGStore
 [store register:[Person class],nil];
 
-@implementation Person
+@implementation Person <PGObject>
 @property (readonly) PGStorePK* key;
 @property NSString* name;
 @end
