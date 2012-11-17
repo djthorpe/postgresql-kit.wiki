@@ -172,7 +172,15 @@ The first of these methods will signal the server to start, allowing access to t
   [server startWithNetworkBinding:@"*" port:PGServerDefaultPort];
 }}}
 
-As well as setting the network binding as "`*`" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to.
+As well as setting the network binding as "`*`" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to. When calling `start`, the following things will occur:
+
+  * The directory to hold the data is created, if not already existing
+  * The data is initialised, if no data yet exists
+  * Otherwise, it is determined if the server is already running
+  * The properties for the server (hostname, port, socket directory, uptime, etc) are set
+
+The server object will eventually settle to either `PGServerStateRunning` or `PGServerStateAlreadyRunning` in the background. If there is an error starting up the server, the state will change to `PGServerStateError`.
+
 
 ===Stopping, reloading and restarting===
 
@@ -180,17 +188,21 @@ You can use the following methods to perform other server operations:
 
 {{{
 @interface PGServer
+
 -(BOOL)stop;
 -(BOOL)restart;
 -(BOOL)reload;
+
 @end
 }}}
 
-Again, these generally return directly with a success condition, but the state of the server will change in the background to reflect progress of completion. The `reload` method will simply ask the server to reload the configuration files, whereas `restart` will stop and then start the server. You will want to use the former method for certain configuration file changes, and the latter for others.
+Again, these generally return directly with a success condition, but the state of the server will change in the background to reflect progress of completion. The `reload` method will simply ask the server to reload the configuration files, whereas `restart` will stop and then start the server. You will want to use the former method to pick up certain configuration file changes.
 
 ===Server state===
 
-When you send a `start`, `stop`, `reload` or `restart` message to the server object, the state of the server should change. The state of the server can be determined using the `state` method, which return an enumeration of type `PGServerState`. An english-language version of the state can be determined using the `stateAsString` class method. The values of PGServerState are:
+When you send a `start`, `stop`, `reload` or `restart` message to the server object, the state of the server will change ro reflect progress in carrying out the operation.
+
+The state of the server can be determined using the `state` method, which return an enumeration of type `PGServerState`. An english-language version of the state can be determined using the `stateAsString` class method. Some values of PGServerState are:
 
  * `PGServerStateUnknown` - State of the server is unknown, but treat this as meaning 'stopped'
  * `PGServerStateInitializing` - Server is being initialized for the first time (data directory is being populated) during startup
@@ -199,16 +211,18 @@ When you send a `start`, `stop`, `reload` or `restart` message to the server obj
  * `PGServerStateError` - Server was being started up, but an error occured. Treat as meaning 'stopped'.
  * `PGServerStateStopped` - Server has been stopped
 
-There are various other states that occur, but they are only transient. Once the server has reached state `PGServerStateRunning` or `PGServerStateAlreadyRunning`  the `pid`, `hostname` and `port` properties will be set.
+There are various other states that occur, but they are only transient. Once the server has reached state `PGServerStateRunning` or `PGServerStateAlreadyRunning`  the `pid`, `hostname`, `port`, `socketPath`, `dataPath` and `uptime` properties will be set.
 
 ===Returning information about the server===
 
 The following properties provide information on the server:
 {{{
 @interface PGServer
+
 @property (readonly) NSString* version;  // server version
 @property (readonly) PGServerState state;  // server state
 @property (readonly) NSString* dataPath;  // location of data
+@property (readonly) NSString* socketPath;  // location of communication socket
 @property (readonly) NSString* hostname;  // bound network address
 @property (readonly) NSUInteger port;  // server port
 @property (readonly) int pid;  // process identifier
@@ -226,9 +240,11 @@ Your delegate should implement optional methods in the `<PGServerDelegate>` prot
 
 {{{
 @protocol PGServerDelegate <NSObject>
+
 @optional
--(void)pgserverStateChange:(PGServer* )sender;
+-(void)pgserver:(PGServer* )sender stateChange:(PGServerState)state;
 -(void)pgserver:(PGServer* )sender message:(NSString* )message;
+
 @end
 }}}
 
@@ -236,16 +252,17 @@ The first method is called by the server whenever the server state changes. The 
 
 {{{
 @implementation PGFoundationServer
+
 -(void)pgserver:(PGServer* )server message:(NSString* )message {
 	printf("%s\n",[message UTF8String]);
 }
 
--(void)pgserverStateChange:(PGServer* )sender {
-	printf("Server state change: %s\n",[[PGServer stateAsString:[sender state]] UTF8String]);
+-(void)pgserver:(PGServer* )sender stateChange:(PGServerState)state {
+	printf("Server state change: %s\n",[[PGServer stateAsString:state] UTF8String]);
 }
+
 @end
 }}}
-
 
 == PGServerConfiguration class ==
 
