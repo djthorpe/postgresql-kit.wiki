@@ -1,15 +1,15 @@
 #summary Framework for programmatically running a PostgreSQL server
 #sidebar TableOfContents
 
-This framework is used to start, stop and restart a PostgresSQL server programatically, as a background thread to the main executing thread. The case for doing this is fairly limited, since you should run SQL database servers as server-processes rather than user-processes. But you may wish to have a feature-rich data storage engine in your user-space application (you could also use !CoreData or SQLite, of course). You should check out [PGServer] or [http://code.google.com/p/postgres-kit/source/browse/#svn%2Ftrunk%2Fsrc%2FExample%2FPGFoundationServer PGFoundationServer] example source code to see how you can use this framework in your own applications.
+This framework is used to start, stop and restart a PostgresSQL server programatically, as a background process to the main executing process. The case for doing this is fairly limited, since you would ideally run your database server separately from any user-process. However, you may wish to have a feature-rich data storage engine in your application (you could also use !CoreData or SQLite, of course). You should check out [PGServer] or [http://code.google.com/p/postgres-kit/source/browse/#svn%2Ftrunk%2Fsrc%2FExample%2FPGFoundationServer PGFoundationServer] example source code to see how you can use this framework in your own applications.
 
 <wiki:toc max_depth="3" />
 
 ==An Introduction to compiling and using the framework==
 
-The `PGServerKit.framework` is compiled from the XCode project, to produce a universal binary. It compiles postgresql and then embeds it within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
+The `PGServerKit.framework` is compiled from the XCode project, to produce a framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
 
-To use the framework within your source code, create a controller class for the server (the controller class is PGFoundationServer in this example). If you're creating a Foundation command-line tool, here is how your `main()` method might look:
+To access the server from your source code, create a controller class. If you're creating a Foundation command-line tool, here is how your `main()` method might look:
 
 {{{
 #import <Foundation/Foundation.h>
@@ -25,28 +25,37 @@ int main (int argc, const char* argv[]) {
 }
 }}}
 
-The `start` method for the controller should create a server object pointing to a particular data folder, and set the controller to be the PGServer delegate:
+The `run` method for your controller should create a server object pointing to a particular data folder, and set the controller to be the PGServer delegate:
 
 {{{
 #import <PGServerKit/PGServerKit.h>
 
 @implementation PGFoundationServer
--(int)start {
-	[self setServer:[PGServer serverWithDataPath:[self dataPath]]];
-	[[self server] setDelegate:self];	
+
+-(void)run {
+	PGServer* server = [PGServer serverWithDataPath:[self dataPath]];
+
+	[self setServer:server];
+	[[self server] setDelegate:self];
         ...
 }
+
+@end
 }}}
 
-This data path does not necessarily need to contain an existing set of data, since one of the tasks of PGServer is to initialize the data directory. Here's an example method which can return a data path under the user's `~/Library/Application Support` folder:
+This data path does not necessarily need to contain an existing set of data, since one of the tasks of PGServer is to initialize the data directory. Here's an example method which can return a data path
+under the user's `~/Library/Application Support` folder:
 
 {{{
 @implementation PGFoundationServer
+
 -(NSString* )dataPath {
-        NSString* theIdent = @"PostgreSQL";
-        NSArray* theApplicationSupportDirectory = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask, YES);
-        return [[theApplicationSupportDirectory objectAtIndex:0] stringByAppendingPathComponent:theIdent];
+	NSString* theIdent = @"PostgreSQL";
+	NSArray* theAppFolder = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask, YES);
+	NSParameterAssert([theAppFolder count]);
+	return [[theAppFolder objectAtIndex:0] stringByAppendingPathComponent:theIdent];
 }
+
 @end
 }}}
 
@@ -54,13 +63,13 @@ A run loop is required since PGServer currently uses timing mechanisms to check 
 
 {{{
 @implementation PGFoundationServer
--(int)start {
-	[self setServer:[PGServer serverWithDataPath:[self dataPath]]];
-	[[self server] setDelegate:self];	
-	_returnValue = 1;	
 
-	// create a timer to fire once run loop is started
-	[NSTimer scheduledTimerWithTimeInterval:0.1 target:self selector:@selector(timerFired:) userInfo:nil repeats:NO];
+-(void)run {
+	// create a server
+	PGServer* server = [PGServer serverWithDataPath:[self dataPath]];
+	// bind to server
+	[self setServer:server];
+	[[self server] setDelegate:self];
 	
 	// start the run loop
 	double resolution = 300.0;
@@ -68,59 +77,60 @@ A run loop is required since PGServer currently uses timing mechanisms to check 
 	do {
 		NSDate* theNextDate = [NSDate dateWithTimeIntervalSinceNow:resolution];
 		isRunning = [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:theNextDate];
-	} while(isRunning==YES && _returnValue > 0);
-	return _returnValue;
+	} while(isRunning==YES);
 }
+
 @end
 }}}
 
-Once a run loop is in place, it is possible to `start`, `stop`, `restart` and `reload` the server at will, but these must be called from external simuli. In the example above, a timer is scheduled in the run loop which then starts the server after 100ms. Here's the method which starts the server:
+Once a run loop is in place, it is possible to `start`, `stop`, `restart` and `reload` the server at will, but these must be called from external simuli. Here's a method which starts the server:
 
 {{{
 @implementation PGFoundationServer
--(void)timerFired:(id)theTimer {
+
+-(void)start {
 	PGServerState state = [[self server] state];
 	if(state==PGServerStateUnknown) {
 		[[self server] startWithNetworkBinding:[self hostname] port:[self port]];
-	}
+	} else {
+          // not sure we can start the server....
+        }
 }
+
 @end
 }}}
 
 The methods `[PGServer start]`, `[PGServer stop]`, `[PGServer reload]` and `[PGServer restart]` simply send signals to the server and return a boolean success condition to indicate successful signalling.
 
-To determine if a signalling operation was successful, check the `state` of the PGServer object as it changes. You can do this either by polling or by implementing the delegate method `pgserverStateChange:`. Here's some example code which triggers signals based on the changing state of the PGServer object:
+To determine if a signalling operation was successful, check the `state` of the PGServer object as it changes. You can do this either by polling or by implementing the delegate method `pgserver:stateChange:`. Here's some example code which triggers signals based on the changing state of the PGServer object:
 
 {{{
 @implementation PGFoundationServer
--(void)pgserverStateChange:(PGServer* )sender {
-	switch([sender state]) {
+
+-(void)pgserver:(PGServer* )server stateChange:(PGServerState)state {
+	switch(state) {
 		case PGServerStateAlreadyRunning:
-			// need to reload the server
-			[[self server] restart];
+		case PGServerStateRunning:
+			printf("Server is ready to accept connections\n");
+			printf("  PID = %d\n",[server pid]);
+			printf("  Port = %lu\n",[server port]);
+			printf("  Hostname = %s\n",[[server hostname] UTF8String]);
+			printf("  Socket path = %s\n",[[server socketPath] UTF8String]);
+			printf("  Uptime = %lf seconds\n",[server uptime]);
 			break;
 		case PGServerStateError:
 			// error occured, so program should quit with -1 return value
-			_returnValue = -1;
+			printf("Server error, quitting\n");
 			CFRunLoopStop([[NSRunLoop currentRunLoop] getCFRunLoop]);
 			break;
 		case PGServerStateStopped:
 			// quit the application
-			_returnValue = 0;
+			printf("Server stopped, ending application\n");
 			CFRunLoopStop([[NSRunLoop currentRunLoop] getCFRunLoop]);
 			break;
 	}
 }
-@end
-}}}
 
-In this case, if the server attempts to start but there is already a running postgresql process, the server is restarted. Alternatively, if there was an error starting the server, or the server has been stopped, the run loop ends. Here is how you may want to implement the stop signal:
-
-{{{
-@implementation PGFoundationServer
--(void)stop {
-	[[self server] stop];
-}
 @end
 }}}
 
@@ -128,15 +138,19 @@ You may want to display output from the server on the screen. In which case, you
 
 {{{
 @implementation PGFoundationServer
--(void)pgserverMessage:(NSString* )theMessage {
-  printf("%s\n",[theMessage UTF8String]);
+
+-(void)pgserver:(PGServer* )server message:(NSString* )message {
+  printf("%s\n",[message UTF8String]);
 }
+
 @end
 }}}
 
-In the following sections, we will go into further details on using the framework. The code for creating a basic server is available in the [http://code.google.com/p/postgres-kit/source/browse/#svn%2Ftrunk%2Fsrc%2FExample%2FPGFoundationServer source code].
+In the following sections, we will go into further details on using the framework.
 
-==Starting the server==
+==PGServer Class==
+
+===Starting the server===
 
 There are three methods for starting the server:
 
@@ -160,7 +174,7 @@ The first of these methods will signal the server to start, allowing access to t
 
 As well as setting the network binding as "`*`" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to.
 
-==Stopping, reloading and restarting==
+===Stopping, reloading and restarting===
 
 You can use the following methods to perform other server operations:
 
@@ -174,23 +188,20 @@ You can use the following methods to perform other server operations:
 
 Again, these generally return directly with a success condition, but the state of the server will change in the background to reflect progress of completion. The `reload` method will simply ask the server to reload the configuration files, whereas `restart` will stop and then start the server. You will want to use the former method for certain configuration file changes, and the latter for others.
 
-==Server state==
+===Server state===
 
 When you send a `start`, `stop`, `reload` or `restart` message to the server object, the state of the server should change. The state of the server can be determined using the `state` method, which return an enumeration of type `PGServerState`. An english-language version of the state can be determined using the `stateAsString` class method. The values of PGServerState are:
 
  * `PGServerStateUnknown` - State of the server is unknown, but treat this as meaning 'stopped'
- * `PGServerStateAlreadyRunning` - Attempt made to start server, but already running.
  * `PGServerStateInitializing` - Server is being initialized for the first time (data directory is being populated) during startup
- * `PGServerStateStarting` - Server is starting up
- * `PGServerStateError` - Server was being started up, but an error occured. Treat as meaning 'stopped'.
+ * `PGServerStateAlreadyRunning` - Attempt made to start server, but already running.
  * `PGServerStateRunning` - Server has been started up and is now ready to accept connections
- * `PGServerStateStopping` - Server is being stopped
- * `PGServerStateRestart` - Server is being restarted
+ * `PGServerStateError` - Server was being started up, but an error occured. Treat as meaning 'stopped'.
  * `PGServerStateStopped` - Server has been stopped
 
 There are various other states that occur, but they are only transient. Once the server has reached state `PGServerStateRunning` or `PGServerStateAlreadyRunning`  the `pid`, `hostname` and `port` properties will be set.
 
-==Returning information about the server==
+===Returning information about the server===
 
 The following properties provide information on the server:
 {{{
@@ -209,7 +220,7 @@ The following properties provide information on the server:
 @end
 }}}
 
-==Implementing a delegate==
+===Implementing a delegate===
 
 Your delegate should implement optional methods in the `<PGServerDelegate>` protocol:
 
@@ -235,7 +246,8 @@ The first method is called by the server whenever the server state changes. The 
 @end
 }}}
 
-==Configuration==
+
+== PGServerConfiguration class ==
 
 The server configuration file is kept in the data folder in a file named `postgres.conf`, and can be edited directly or manipulated through a `PGServerPreferences` object. The following method is used to obtain the configuration:
 
