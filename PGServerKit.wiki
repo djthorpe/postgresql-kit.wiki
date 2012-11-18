@@ -266,40 +266,78 @@ The first method is called by the server whenever the server state changes. The 
 
 == PGServerConfiguration class ==
 
-The server configuration file is kept in the data folder in a file named `postgres.conf`, and can be edited directly or manipulated through a `PGServerPreferences` object. The following method is used to obtain the configuration:
+The server configuration file is kept in the data folder in a file named `postgres.conf`, and can be edited directly or manipulated through a `PGServerConfiguration` object. The following method is used to obtain the configuration:
 
 {{{
 @interface PGServer
+
 -(PGServerPreferences* )configuration;
+
 @end
 }}}
 
-Th method will return `nil` if for some reason the configuration could not be loaded. The configuration has a property to determine if the configuration has been changed and methods `save` and `revert` to write the preferences to the data folder and read them back again respectively. If either operation fails, a boolean `NO` value is returned.
+Th method will return `nil` if the configuration could not be loaded (for example, if the server has not yet been initialized). The configuration object has the following properties:
 
 {{{
-@interface PGServerPreferences
+@interface PGServerConfiguration
+
+@property (readonly) NSString* path;
 @property (readonly) BOOL modified;
--(BOOL)save;
--(BOOL)revert;
+@property (readonly) NSArray* keys;
+@property (readonly) NSArray* lines;
+
 @end
 }}}
 
-After writing the configuration, the server will need to be reloaded or restarted, depending on the configuration setting which has been changed. To alter the preferences, the following methods are provided in a category:
+The `path` property is the path to the configuration file. The `modified` is set to `YES` when a modification of the properties has occured. The `keys` property is an array of `NSString` objects for the modifiable configuration parameters, and `lines` is an array of `PGServerConfigurationLine` objects (you wouldn't normally need to use this).
+
+The parameters are described here: "http://www.postgresql.org/docs/9.1/static/runtime-config.html".  Each parameter consists of a key, value, suffix, comment and flag to indicate if the parameter is enforced. If any parameter isn't being enforced, the server will use default values. In addition, the `listen_addresses` and `port` parameters are never enforced, since these are passed using the `start` method.
+
+To set and get values for parameters keys, use the following methods:
 
 {{{
-@interface PGServerPreferences (Configuration)
--(NSUInteger)port;
--(void)setPort:(NSUInteger)value;
--(NSString* )listenAddresses;
--(void)setListenAddresses:(NSString* )value;
--(BOOL)bonjourEnabled;
--(NSString* )bonjourServiceName;
--(void)setBonjourEnabled:(BOOL)enabled serviceName:(NSString* )name;
-...
+@interface PGServerConfiguration
+
+-(NSObject* )valueForKey:(NSString* )key;
+-(NSString* )suffixForKey:(NSString* )key;
+-(BOOL)enabledForKey:(NSString* )key;
+-(NSString* )commentForKey:(NSString* )key;
+
+-(void)setString:(NSString* )value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
+-(void)setInteger:(NSInteger)value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
+-(void)setDouble:(double)value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
+-(void)setBool:(BOOL)value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
+
 @end
 }}}
 
-For more information on the settings, see "http://www.postgresql.org/docs/9.1/static/runtime-config.html". See the sample code in `PGFoundationServer` to see how to read and write information in the configuration file.
+A value is generally an `NSString` or `NSNumber` object (where the `NSNumber` is either a `BOOL`, `NSInteger` or `double` variant). The "suffix" can be used in NSInteger types when specifying time or memory units, for example 'kB', 'MB', 'ms' or 'sec'.
+
+An error is returned in when there is a parameter mis-match. Here is some example code which sets server parameters and then writes the configuration back to disc, followed by a server reload:
+
+{{{
+  PGServerConfiguration* config = [server configuration];
+  [config setInteger:20 forKey:@"max_connections" error:nil];
+  [config setBool:YES forKey:@"ssl" error:nil];
+  [config setInteger:128 suffix:@"kB" forKey:@"shared_buffers" error:nil];
+  if([config modified]) {
+    [config save];
+    [server reload];
+  }
+}}}
+
+You can use two methods to read and write the configuration file:
+
+{{{
+@interface PGServerConfiguration
+
+-(BOOL)load;
+-(BOOL)save;
+
+@end
+}}}
+
+These return YES on success. See the sample code in `PGFoundationServer` for further examples of modifying the configuration file.
 
 ==Access control==
 
