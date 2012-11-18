@@ -295,15 +295,27 @@ The `path` property is the path to the configuration file. The `modified` is set
 
 The parameters are described here: "http://www.postgresql.org/docs/9.1/static/runtime-config.html".  Each parameter consists of a key, value, suffix, comment and flag to indicate if the parameter is enforced. If any parameter isn't being enforced, the server will use default values. In addition, the `listen_addresses` and `port` parameters are never enforced, since these are passed using the `start` method.
 
-To set and get values for parameters keys, use the following methods:
+To get parameter properties, use the following methods:
 
 {{{
 @interface PGServerConfiguration
 
--(NSObject* )valueForKey:(NSString* )key;
+-(NSObject* )objectForKey:(NSString* )key;
 -(NSString* )suffixForKey:(NSString* )key;
 -(BOOL)enabledForKey:(NSString* )key;
 -(NSString* )commentForKey:(NSString* )key;
+
+@end
+}}}
+
+Returned objects are generally of class `NSString` or `NSNumber` (where the `NSNumber` is either a `BOOL`, `NSInteger` or `double` variant). The "suffix" is returned for NSInteger type parameters when specifying time or memory units, for example 'kB', 'MB', 'ms' or 'sec'.
+
+To set parameter values, use the following methods:
+
+{{{
+@interface PGServerConfiguration
+
+-(void)setObject:(NSObject* )value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
 
 -(void)setString:(NSString* )value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
 -(void)setInteger:(NSInteger)value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
@@ -313,9 +325,7 @@ To set and get values for parameters keys, use the following methods:
 @end
 }}}
 
-A value is generally an `NSString` or `NSNumber` object (where the `NSNumber` is either a `BOOL`, `NSInteger` or `double` variant). The "suffix" can be used in NSInteger types when specifying time or memory units, for example 'kB', 'MB', 'ms' or 'sec'.
-
-An error is returned in when there is a parameter mis-match. Here is some example code which sets server parameters and then writes the configuration back to disc, followed by a server reload:
+An error is returned in when there is a parameter mis-match. After a parameter has been successfully set, the `modified` property will be set to `YES`. Here is some example code which sets server parameters and then writes the configuration back to disc, followed by a server reload:
 
 {{{
   PGServerConfiguration* config = [server configuration];
@@ -328,7 +338,7 @@ An error is returned in when there is a parameter mis-match. Here is some exampl
   }
 }}}
 
-You can use two methods to read and write the configuration file:
+You can use two methods to write the configuration file, or revert it to the same as the configuration file on disk:
 
 {{{
 @interface PGServerConfiguration
@@ -341,11 +351,32 @@ You can use two methods to read and write the configuration file:
 
 These return YES on success. See the sample code in `PGFoundationServer` for further examples of modifying the configuration file.
 
-===Access control===
+=== Access control ===
 
-By default, the server is available to all locally running processes and/or all remote clients, depending on whether the hostname is set. In addition, any local user is 'trusted' without requiring password. Access control will need to be implemented to ensure that access to the server instance is secured. This will be available in a future release.
+By default, the server is available to all locally running processes and/or all remote clients, depending on whether the hostname is set. In addition, any local user is 'trusted' without requiring password. Access control will need to be implemented to ensure that access to the server instance is secured. The PGServerHostAccess class can be used to change who has access to the server, locally and remotely.
 
-TBD
+The host access control file is kept in the data folder in a file named `pg_hba.conf`, and can be edited directly or manipulated through a `PGServerHostAccess` object. The following method is used to obtain it:
+
+{{{
+@interface PGServer
+
+-(PGServerHostAccess* )hostAccess;
+
+@end
+}}}
+
+Th method will return `nil` if the host access information could not be loaded (for example, if the server has not yet been initialized). The object has the following properties:
+
+{{{
+@interface PGServerHostAccess
+
+@property (readonly) NSString* path;
+@property (readonly) BOOL modified;
+@property (readonly) NSArray* lines;
+
+@end
+}}}
+
 
 ===Encrypted data transfer===
 
