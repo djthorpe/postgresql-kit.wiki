@@ -278,7 +278,7 @@ The server configuration file is kept in the data folder in a file named `postgr
 @end
 }}}
 
-Th method will return `nil` if the configuration could not be loaded (for example, if the server has not yet been initialized). The configuration object has the following properties:
+The method will return `nil` if the configuration could not be loaded (for example, if the server has not yet been initialized). The configuration object has the following properties:
 
 {{{
 @interface PGServerConfiguration
@@ -315,26 +315,33 @@ To set parameter values, use the following methods:
 {{{
 @interface PGServerConfiguration
 
--(void)setObject:(NSObject* )value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
-
--(void)setString:(NSString* )value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
--(void)setInteger:(NSInteger)value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
--(void)setDouble:(double)value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
--(void)setBool:(BOOL)value enabled:(BOOL)enabled forKey:(NSString* )key error:(NSError** )error;
+-(BOOL)setObject:(NSObject* )value forKey:(NSString* )key error:(NSError** )error;
+-(BOOL)setEnabled:(BOOL)enabled forKey:(NSString* )key;
+-(BOOL)setSuffix:(NSObject* )value forKey:(NSString* )key error:(NSError** )error;
 
 @end
 }}}
 
-An error is returned in when there is a parameter mis-match. After a parameter has been successfully set, the `modified` property will be set to `YES`. Here is some example code which sets server parameters and then writes the configuration back to disc, followed by a server reload:
+These methods will return NO if there was an issue setting the parameter. There are also some helper functions:
+
+{{{
+@interface PGServerConfiguration
+
+-(BOOL)setString:(NSString* )value forKey:(NSString* )key error:(NSError** )error;
+-(BOOL)setInteger:(NSInteger)value forKey:(NSString* )key error:(NSError** )error;
+-(BOOL)setDouble:(double)value forKey:(NSString* )key error:(NSError** )error;
+-(BOOL)setBool:(BOOL)value forKey:(NSString* )key error:(NSError** )error;
+
+@end
+}}}
+
+As well as returning NO, an error object is returned in when there is a parameter mis-match. For example:
 
 {{{
   PGServerConfiguration* config = [server configuration];
-  [config setInteger:20 forKey:@"max_connections" error:nil];
-  [config setBool:YES forKey:@"ssl" error:nil];
-  [config setInteger:128 suffix:@"kB" forKey:@"shared_buffers" error:nil];
-  if([config modified]) {
-    [config save];
-    [server reload];
+  NSError* error = nil;
+  if([config setDouble:0.5 forKey:@"max_connections" error:&error]==NO) {
+    NSLog(@"Error: %@",error);
   }
 }}}
 
@@ -349,7 +356,28 @@ You can use two methods to write the configuration file, or revert it to the sam
 @end
 }}}
 
-These return YES on success. See the sample code in `PGFoundationServer` for further examples of modifying the configuration file.
+These return YES on success, or NO on failure.
+
+When parameters have been successfully set, the `modified` property of the `PGServerConfiguration` object will be set to `YES`. Here is some example code which sets server parameters and then writes the configuration back to disc, followed by a server reload:
+
+{{{
+  PGServerConfiguration* config = [server configuration];
+  NSError* error = nil;
+  [config setInteger:20 forKey:@"max_connections" error:&error];
+  [config setBool:YES forKey:@"ssl" error:&error];
+  [config setInteger:128 suffix:@"kB" forKey:@"shared_buffers" error:&error];
+  if(error) {
+    // revert configuration
+    NSLog(@"Error: %@",error);
+    [config load];
+  } else if([config modified]) {
+    // save to disk, and signal server to reload
+    [config save];
+    [server reload];
+  }
+}}}
+
+See the sample code in `PGServer` for further examples of modifying the configuration file.
 
 === The PGServerHostAccess class ===
 
@@ -365,14 +393,16 @@ The host access control file is kept in the data folder in a file named `pg_hba.
 @end
 }}}
 
-Th method will return `nil` if the host access information could not be loaded (for example, if the server has not yet been initialized). The object has the following properties:
+Th method will return `nil` if the host access information could not be loaded (for example, if the server has not yet been initialized). The object has the following properties and methods:
 
 {{{
 @interface PGServerHostAccess
 
 @property (readonly) NSString* path;
 @property (readonly) BOOL modified;
-@property (readonly) NSArray* lines;
+
+-(BOOL)load;
+-(BOOL)save;
 
 @end
 }}}
