@@ -407,6 +407,7 @@ Th method will return `nil` if the host access information could not be loaded (
 @end
 }}}
 
+TBD
 
 ===Encrypted data transfer===
 
@@ -443,8 +444,6 @@ which is a much simpler command-line example.
 
 There are some limitations and future enhancements. Let me know what's important to you and I will take a look.
 
- * Access control (TBD)
- * SSL connections (TBD)
  * Shared memory issues? Are there any, especially as max_connections becomes configurable
  * Split backups into smaller pieces (1GB files)
  * Clustering and master/slave configurations
