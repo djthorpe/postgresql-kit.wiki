@@ -19,10 +19,12 @@ PGStore* db = [PGStore connectWithURL:....];
 
 @interface Person <PGObject>
 @property NSString* name;
+@property int telephoneNumber;
 @end
 
 @implementation Person
 @synthesize name;
+@synthesize telephoneNumber;
 
 +(PGStorePK* )_key {
   return [PGStoreKey keyWithTable:@"person" column:@"id" schema:@"addressbook"];
@@ -32,10 +34,14 @@ PGStore* db = [PGStore connectWithURL:....];
 
 Person* me = [[Person alloc] init];
 me.name = @"David Thorpe";
+me.telephoneNumber = 5551234;
 
 [db add:me];
 [db flush];
 
 PGArray* objs = [db fetch:[Person class] where:[PGPredicate predicate:@"name='David Thorpe'"]];
+for(Person* p in objs) {
+  NSLog(@"Person = %@",p);
+}
 
 }}}
