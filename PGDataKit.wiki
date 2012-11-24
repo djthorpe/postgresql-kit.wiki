@@ -8,6 +8,9 @@ This is a framework for implementation of persistent objects in Objective-C. The
 Storm (https://storm.canonical.com/) is probably the best example of how such a framework might work.
 
 {{{
+
+#import <PGDataKit/PGDataKit.h>
+
 PGStore -> Inherits from PGConnection
 
 PGStore* store = [PGStore connectWithURL:....];
