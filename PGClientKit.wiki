@@ -72,6 +72,8 @@ Where errors occur, several methods return descriptive errors as `NSError` objec
 
 TBD
 
+==The PGConnection Class==
+
 ===Connecting and disconnecting===
 
 To connect to a remote PostgreSQL database, you'll need to use a URL (ideally). The scheme for the URL is 'pqsql' although you can obtain the scheme as well using the method `[FLXPostgresConnection scheme]`. To connect to a database on the local computer using socket-based communication, use 'localhost'. In this instance, the 'port' is still important as it determines the name of the socket. Ie,
@@ -161,7 +163,7 @@ Of course, the most effective way to use prepared statements is to use bindings.
 
 }}}
 
-===Returning Data===
+==The PGResult class==
 
 When executing statements, an object of class FLXPostgresResult is returned, which will usually contain rows of data. When performing updates or deletes however, no data will be returned. A result object is still returned, but `isDataReturned` method will return false:
 
@@ -220,7 +222,9 @@ It's also possible to wind the cursor to any particular row using the method `da
   }
 }}}
 
-===Suported types===
+==Data types==
+
+===PGResult Supported types===
 
 Conversion is performed between postgresql native types and NSObject-based types when a row is fetched from the server. The supported types are:
 
@@ -293,8 +297,16 @@ When binding values for sending to postgresql, the following types are sent:
 
 An object with value `[NSNull null]` is converted into NULL. Arrays must be one dimensional, and contain only elements of one class, or `[NSNull null]` values.
 
+===Extending PGResult===
 
-===Limitations===
+
+==Helper classes for UI ==
+
+===Cocoa Helper Classes===
+
+===iOS Helper Classes===
+
+==Limitations==
 
   * Support for multi-threading through connection pooling
   * Support for SSL connections and MD5 authentication
@@ -304,4 +316,3 @@ An object with value `[NSNull null]` is converted into NULL. Arrays must be one 
   * CoreData-like interface - PGDataKit
   * Unit tests
   * Examples
-
