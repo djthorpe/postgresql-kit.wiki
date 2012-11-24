@@ -13,9 +13,9 @@ Storm (https://storm.canonical.com/) is probably the best example of how such a 
 
 PGStore -> Inherits from PGConnection
 
-PGStore* store = [PGStore connectWithURL:....];
+PGStore* db = [PGStore connectWithURL:....];
 // register objects we're going to use with PGStore
-[store register:[Person class],nil];
+[db register:[Person class],nil];
 
 @interface Person <PGObject>
 @property NSString* name;
@@ -33,9 +33,9 @@ PGStore* store = [PGStore connectWithURL:....];
 Person* me = [[Person alloc] init];
 me.name = @"David Thorpe";
 
-[store add:me];
-[store flush];
+[db add:me];
+[db flush];
 
-PGArray* objs = [store fetch:[Person class] where:[PGPredicate predicate:@"name='David Thorpe'"]];
+PGArray* objs = [db fetch:[Person class] where:[PGPredicate predicate:@"name='David Thorpe'"]];
 
 }}}
