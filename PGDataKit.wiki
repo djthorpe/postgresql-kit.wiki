@@ -17,9 +17,17 @@ PGStore* store = [PGStore connectWithURL:....];
 // register objects we're going to use with PGStore
 [store register:[Person class],nil];
 
-@implementation Person <PGObject>
-@property (readonly) PGStorePK* key;
+@interface Person <PGObject>
 @property NSString* name;
+@end
+
+@implementation Person
+@synthesize name;
+
++(PGStorePK* )_key {
+  return [PGStoreKey keyWithTable:@"person" column:@"id" schema:@"addressbook"];
+}
+
 @end
 
 Person* me = [[Person alloc] init];
