@@ -409,7 +409,7 @@ The method will return `nil` if the host access information could not be loaded 
 
 The `load` and `save` methods return `NO` if the operation fails. The contents of this file are described here: http://www.postgresql.org/docs/9.1/static/auth-pg-hba-conf.html
 
-To iterate through the lines of the file, use the following methods:
+To iterate through the entries of the file, to remove an entry or move it to another position, use the following methods:
 
 {{{
 @interface PGServerHostAccess
@@ -417,6 +417,8 @@ To iterate through the lines of the file, use the following methods:
 @property (readonly) NSUInteger count;
 
 -(PGServerHostAccessLine* )entryAtIndex:(NSUInteger)i;
+-(PGServerHostAccessLine* )removeEntryAtIndex:(NSUInteger)i;
+-(void)insertEntry:(PGServerHostAccessLine* )entry atIndex:((NSUInteger)i;
 
 @end
 }}}
@@ -431,10 +433,20 @@ For example, to print out the entries in the file use the following code:
   }
 }}}
 
-The following methods can be used to read components of each entry:
+The `PGServerHostAccessLine` class has the following methods:
 
 {{{
+@interface PGServerHostAccessLine
 
+@property PGServerHostAccessType type;
+@property NSString* addressMask;
+@property PGServerHostAccessMethod method;
+@property 
+-(NSArray* )options;
+-(NSString* )valueForOption:(NSString* )option;
+-(void)setValue:(NSString* )value forOption:(NSString* )option;
+
+@end
 }}}
 
 
