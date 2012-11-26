@@ -1,11 +1,33 @@
 #summary Random Notes
 
-== PostgresClientKit ==
+== PGClientKit ==
 
 *Notify*
 
 *Non-blocking query processing*
 
+global data structure contains type conversions
+
+{{{
+
+typedef struct {
+  Oid pgtype;
+  id fromdata(),
+  NSData* todata(id),
+  const char* typename
+} PGResultTypeConversionType;
+
+struct conversions[] = {
+  { PG_TYPE, binary_to_nsobject, nsobject_to_binary, @"typename" },
+  ...
+  { nil, nil, nil, nil }
+};
+
+}}}
+
+To add a conversion (or override) use the following:
+
+void PGResultTypeRegisterCustom(.....);
 
 ===Supported Data types===
 
