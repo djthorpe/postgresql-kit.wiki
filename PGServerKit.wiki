@@ -393,7 +393,7 @@ The host access control file is kept in the data folder in a file named `pg_hba.
 @end
 }}}
 
-Th method will return `nil` if the host access information could not be loaded (for example, if the server has not yet been initialized). The object has the following properties and methods:
+The method will return `nil` if the host access information could not be loaded (for example, if the server has not yet been initialized). The object has the following properties and methods for loading and saving the host access file:
 
 {{{
 @interface PGServerHostAccess
@@ -407,7 +407,36 @@ Th method will return `nil` if the host access information could not be loaded (
 @end
 }}}
 
-TBD
+The `load` and `save` methods return `NO` if the operation fails. The contents of this file are described here: http://www.postgresql.org/docs/9.1/static/auth-pg-hba-conf.html
+
+To iterate through the lines of the file, use the following methods:
+
+{{{
+@interface PGServerHostAccess
+
+@property (readonly) NSUInteger count;
+
+-(PGServerHostAccessLine* )entryAtIndex:(NSUInteger)i;
+
+@end
+}}}
+
+For example, to print out the entries in the file use the following code:
+
+{{{
+  PGServer* server = ...;
+  PGPGServerHostAccess* hostAccess = [server hostAccess];
+  for(NSUInteger i = 0; i < [hostAccess count]; i++) {
+    NSLog(@"%@",[hostAccess entryAtIndex:i]);
+  }
+}}}
+
+The following methods can be used to read components of each entry:
+
+{{{
+
+}}}
+
 
 ===Encrypted data transfer===
 
