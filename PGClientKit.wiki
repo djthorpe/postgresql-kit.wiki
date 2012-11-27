@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
 
 }}}
 
-Connection URL's can use any form described [http://www.postgresql.org/docs/9.2/static/libpq-connect.html here]. The method can be set as:
+Connection URL's can use any form described [http://www.postgresql.org/docs/9.2/static/libpq-connect.html#LIBPQ-CONNSTRING here]. The method can be set as:
 
   * `postgresql://` and `pgsql://` sets `sslmode` as `prefer`
   * `postgresqls://` and `pgsqls://` sets `sslmode` as `require`
