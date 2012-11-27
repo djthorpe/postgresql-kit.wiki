@@ -1,3 +1,6 @@
-#summary One-sentence summary of this page.
+#summary PostgreSQL Client Cocoa application
+#sidebar TableOfContents
+
+= Introduction =
 
 TBD
