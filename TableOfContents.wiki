@@ -1,7 +1,10 @@
 * Table of contents  
   * [Introduction]
   * [Changelog]
-  * [PGServerKit]
-  * [PGClientKit]
-  * [PGServer]
-  * [PGClient]
+  * Frameworks
+    * [PGServerKit]
+    * [PGClientKit]
+    * [PGDataKit]
+  * Applications
+    * [PGServer]
+    * [PGClient]
