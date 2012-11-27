@@ -43,7 +43,7 @@ postgresql://user@:56/database
 pgsqls://other@localhost/otherdb?connect_timeout=10
 }}}
 
-It is suggested to disallow storing or passing the password as part of the URI connection information. If you need to pass a password into the connection flow, then implement the delegate `connectionPasswordForParameters:` instead.
+It is suggested to disallow storing or passing the password as part of the URI connection information. If you need to pass a password into the connection flow, then implement the delegate `connectionPasswordForParameters:` instead (see below).
 
 To perform a simple query, it's possible to use an `execute` method. For example,
 
@@ -60,15 +60,33 @@ int main(int argc, char** argv) {
     }
     // assume connected here, perform actions
     PGResult* result = [db execute:@"SELECT * FROM users" error:nil];
-    if(result) {
-        ....
+    if([result dataReturned]) {
+        NSLog(@"result = %@",result);
     }
   }
   return 0;
 }
 }}}
 
-Where errors occur, several methods return descriptive errors as `NSError` objects and return `nil` or `NO` as a return value. If you prefer to use exceptions, you can implement the `connectionError:` method in a delegate and throw an exception there.
+Where errors occur, several methods return descriptive errors as `NSError` objects and return `nil` or `NO` as a return value. If you prefer to use exceptions, you can implement the `connectionError:` method in a delegate and throw an exception there. See below on implementing a connection delegate.
+
+A `PGResult` object is always returned when an SQL command has been successfully executed, but it may not always contain returned data. Where there is data, the property `dataReturned` will be YES. You can retrieve rows of data with the `fetchRowAsArray` method:
+
+{{{
+  PGResult* result = ...;
+  NSArray* row;
+  while(row=[result fetchRowAsArray]) {
+    NSLog(@"ROW %d=%@",[row rowNumber],[row componentsSeparatedByString:@",");
+  }
+}}}
+
+You can bind parameters when executing SQL statements. For example,
+
+{{{
+    PGConnection* db = ...;
+    NSString* username = ...;
+    PGResult* result = [db execute:@"SELECT * FROM users WHERE username=$1" values:username,nil error:nil];
+}}}
 
 TBD
 
