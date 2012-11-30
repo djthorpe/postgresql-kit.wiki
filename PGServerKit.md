@@ -378,7 +378,8 @@ See the sample code in `PGServer` for further examples of modifying the configur
 
 ### The PGServerHostAccess class
 
-By default, the server is available to all locally running processes and/or all remote clients, depending on whether the hostname is set. In addition, any local user is 'trusted' without requiring password. Access control will need to be implemented to ensure that access to the server instance is secured. The PGServerHostAccess class can be used to change who has access to the server, locally and remotely.
+By default, the server is available to all locally running processes and/or all remote clients, depending on whether the hostname is set. In addition, any local user is 'trusted' without requiring password. Access control will need to be implemented to ensure that access to the server instance is secured. The PGServerHostAccess class can be used to change who has access to the server, locally and remotely,
+through a series of rules, which are processed in sequential order.
 
 The host access control file is kept in the data folder in a file named `pg_hba.conf`, and can be edited directly or manipulated through a `PGServerHostAccess` object. The following method is used to obtain it:
 
@@ -406,39 +407,39 @@ The method will return `nil` if the host access information could not be loaded 
 
 The `load` and `save` methods return `NO` if the operation fails. The contents of this file are described here: http://www.postgresql.org/docs/9.1/static/auth-pg-hba-conf.html
 
-To iterate through the entries of the file, to remove an entry or move it to another position, use the following methods:
+To iterate through the rules, to remove a rule or move it to another position, use the following methods:
 
 ```objc
 @interface PGServerHostAccess
 
 @property (readonly) NSUInteger count;
 
--(PGServerHostAccessLine* )entryAtIndex:(NSUInteger)i;
--(PGServerHostAccessLine* )removeEntryAtIndex:(NSUInteger)i;
--(void)insertEntry:(PGServerHostAccessLine* )entry atIndex:((NSUInteger)i;
+-(PGServerHostAccessRule* )ruleAtIndex:(NSUInteger)i;
+-(PGServerHostAccessRule* )removeRuleAtIndex:(NSUInteger)i;
+-(void)insertRule:(PGServerHostAccessRule* )rule atIndex:((NSUInteger)i;
 
 @end
 ```
 
-For example, to print out the entries in the file use the following code:
+For example, to print out the rules in the file use the following code:
 
 ```objc
   PGServer* server = ...;
   PGPGServerHostAccess* hostAccess = [server hostAccess];
   for(NSUInteger i = 0; i < [hostAccess count]; i++) {
-    NSLog(@"%@",[hostAccess entryAtIndex:i]);
+    printf(@"%s",[[hostAccess ruleAtIndex:i] UTF8String]);
   }
 ```
 
-The `PGServerHostAccessLine` class has the following methods:
+The `PGServerHostAccessRule` class has the following methods:
 
 ```objc
-@interface PGServerHostAccessLine
+@interface PGServerHostAccessRule
 
 @property PGServerHostAccessType type;
 @property NSString* addressMask;
 @property PGServerHostAccessMethod method;
-@property 
+
 -(NSArray* )options;
 -(NSString* )valueForOption:(NSString* )option;
 -(void)setValue:(NSString* )value forOption:(NSString* )option;
@@ -446,6 +447,7 @@ The `PGServerHostAccessLine` class has the following methods:
 @end
 ```
 
+TBD
 
 ### Encrypted data transfer
 
@@ -453,30 +455,11 @@ TBD
 
 ## Performing backups
 
-You can perform backups of server data in foreground or background, but you will need to reserve enough space for the backup beforehand. Presently, the backup files are compressed in *gzip* format as one large file. In the future, it's likely that the backup system may split the data into 1GB chunks. There is no need to stop the server to perform the backup.
-
-The two methods for performing backups are X and Y. The former method returns the path to the backup file, and the latter method returns a boolean value indicating the successful initiation of the backup. Filenames for the backups are auto-generated, and usually end with a `.sql.gz` suffix.
-
-The delegate method `backupStateDidChange:` is called when the backup begins and ends:
-
-```objc
-@interface NSObject (FLXServerDelegate)
--(void)backupStateDidChange:(NSString* )theMessage;
-@end
-```
-
-The state of the backup process can be determined using the `[[FLXPostgresServer sharedServer] backupState]` and `[[FLXPostgresServer sharedServer] backupStateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
-
- * `FLXBackupStateIdle` - Backup is not running
- * `FLXBackupStateRunning` - Backup is in progress
- * `FLXBackupStateError` - Backup did not complete successfully and is aborted
-
-Additional messages from the backup process are sent to the delegate using the method `serverMessage`.
+TBD
 
 ## Examples
 
-There are two examples of embedding a server, which are part of the XCode project. The first is the [[PGServer]] which demonstrates all the features of embedding a server in a Cocoa application, and includes demonstrations of all the features of PGServerKit. The second is [[PGFoundationServer]]
-which is a much simpler command-line example.
+There are two examples of embedding a server, which are part of the XCode project. The first is the [[PGServer]] which demonstrates all the features of embedding a server in a Cocoa application, and includes demonstrations of all the features of PGServerKit. The second is [[PGFoundationServer]] which is a much simpler command-line example.
 
 ## Limitations
 
