@@ -1,11 +1,11 @@
 
-This framework is use for communication with a PostgreSQL server from your Cocoa or iOS-based application. It uses the PostgreSQL library `libpq` to do most of the work, but also provides a bridge between PostgreSQL data types and NSObject data types (see below for what is supported).
+This framework is use for communication with a PostgreSQL server from your Cocoa application. It uses the PostgreSQL library `libpq` to do most of the work, but also provides a bridge between PostgreSQL data types and NSObject data types (see below for what is supported).
 
 *This framework is currently in development*
 
 ##Compiling and using the Framework
 
-The `PGClientKit.framework` is compiled from the XCode project, to produce frameworks for Mac and iOS targets, It embeds the PostgreSQL libraries within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
+The `PGClientKit.framework` is compiled from the XCode project, to produce frameworks for Mac targets, It embeds the PostgreSQL libraries within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
 
 To use the framework within your source code, include the header file and create a PGConnection object:
 
@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
 
 ```
 
-Connection URL's can use any form described [http://www.postgresql.org/docs/9.2/static/libpq-connect.html#LIBPQ-CONNSTRING here]. The method can be set as:
+Connection URL's can use any form described [http://www.postgresql.org/docs/9.2/static/libpq-connect.html#LIBPQ-CONNSTRING][here]. The method can be set as:
 
   * `postgresql://` and `pgsql://` sets `sslmode` as `prefer`
   * `postgresqls://` and `pgsqls://` sets `sslmode` as `require`
@@ -242,8 +242,10 @@ It's also possible to wind the cursor to any particular row using the method `da
 
 Conversion is performed between postgresql native types and NSObject-based types when a row is fetched from the server. The supported types are:
 
-|| *postgresql type* || *NSObject class*      || *Notes* ||
-|| boolean                  || NSNumber                 ||
+| *postgresql type* | *NSObject class*      | *Notes* |
+|-------------------|-----------------------|---------|
+| boolean | NSNumber ||
+
 || bytea                       || NSData                       ||
 || char                        || NSString                     ||
 || name                      || NSString                     ||
