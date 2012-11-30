@@ -9,8 +9,49 @@ use the following command:
 
 If the server has not yet been initialized, the server will be created first in the `~/Library/Application Support/PostgreSQL`
 folder before the server is started. If you start the application with no arguments, it uses the last used `hostname` and `port` 
-settings.
+settings. Here is what the sample output appears like when the application is started:
 
-To stop the server, send a `TERM` signal to the running process.
+```
+host% PGFoundationServer -hostname * -port 9001
+
+Server version: postgres (PostgreSQL) 9.1.5
+Server state: PGServerStateStarting
+Server state: PGServerStateInitialize
+Server state: PGServerStateInitialize
+The files belonging to this database system will be owned by user "djthorpe".
+This user must also own the server process.
+The database cluster will be initialized with locale C.
+The default text search configuration will be set to "english".
+fixing permissions on existing directory /Users/djthorpe/Library/Application Support/PostgreSQL ... ok
+creating subdirectories ...
+ok
+...
+Server state: PGServerStateStarting
+LOG:  database system is ready to accept connections
+Server state: PGServerStateRunning
+LOG:  autovacuum launcher started
+Server started with pid 25842
+Server is ready to accept connections
+  PID = 25842
+  Port = 9001
+  Hostname = *
+  Socket path = /tmp
+  Uptime = 1.215902 seconds
+```
+
+To stop the server, send a `TERM` signal to the running process:
+
+```
+host% kill 25842
+
+LOG:  received smart shutdown request
+LOG:  autovacuum launcher shutting down
+LOG:  shutting down
+LOG:  database system is shut down
+Server has been stopped
+Server state: PGServerStateStopping
+Server stopped, ending application
+
+```
 
 
