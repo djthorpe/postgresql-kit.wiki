@@ -264,15 +264,16 @@ Unsupported types are converted into NSData objects. Any value which is NULL is 
 
 When binding values for sending to postgresql, the following types are sent:
 
-|| *NSObject* || *postgresql type* ||
-|| NSNumber (bool) || bool ||
-|| NSNumber (int, unsigned int, long or unsigned long) || int4 ||
-|| NSNumber (short or unsigned short) || int2 ||
-|| NSNumber (long long or unsigned long long) || int8 ||
-|| NSNumber (float) || float4 ||
-|| NSNumber (double) || float8 ||
-|| NSString || varchar ||
-|| NSData || bytea ||
+| *NSObject class*  | *postgresql type*     |
+|-------------------|-----------------------|
+| NSNumber (bool) | bool |
+| NSNumber (int, unsigned int, long or unsigned long) | int4 |
+| NSNumber (short or unsigned short) | int2 |
+| NSNumber (long long or unsigned long long) | int8 |
+| NSNumber (float) | float4 |
+| NSNumber (double) | float8 |
+| NSString | varchar |
+| NSData | bytea |
 
 An object with value `[NSNull null]` is converted into NULL. Arrays must be one dimensional, and contain only elements of one class, or `[NSNull null]` values.
 
