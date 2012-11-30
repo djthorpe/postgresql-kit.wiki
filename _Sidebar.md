@@ -5,5 +5,7 @@
     * [[PGClientKit]]
     * [[PGDataKit]]
   * Applications
+    * [[PGFoundationServer]]
     * [[PGServer]]
+    * [[PGFoundationClient]]
     * [[PGClient]]
