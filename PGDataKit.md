@@ -1,5 +1,3 @@
-#summary A framework for implementing persistent objects
-#sidebar TableOfContents
 
 (These are currently notes on how this framework is going to be implemented)
 
@@ -7,7 +5,7 @@ This is a framework for implementation of persistent objects in Objective-C. The
 
 Storm (https://storm.canonical.com/) is probably the best example of how such a framework might work.
 
-{{{
+```objc
 
 #import <PGDataKit/PGDataKit.h>
 
@@ -44,4 +42,4 @@ for(Person* p in objs) {
   NSLog(@"Person = %@",p);
 }
 
-}}}
+```
