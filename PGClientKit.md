@@ -244,20 +244,19 @@ Conversion is performed between postgresql native types and NSObject-based types
 
 | *postgresql type* | *NSObject class*      | *Notes* |
 |-------------------|-----------------------|---------|
-| boolean | NSNumber ||
-
-|| bytea                       || NSData                       ||
-|| char                        || NSString                     ||
-|| name                      || NSString                     ||
-|| int8                         || NSNumber                 || long long ||
-|| int2                         || NSNumber                 || short ||
-|| int4                         || NSNumber                 || integer ||
-|| text                         || NSString                     ||
-|| oid                           || NSNumber                 || unsigned integer ||
-|| float4                       || NSNumber                || float ||
-|| float8                       || NSNumber                || double float ||
-|| unknown                 || NSString                    ||
-|| varchar                     || NSString                   ||
+| bytea | NSData ||
+| char | NSString ||
+| name | NSString ||
+| boolean | NSNumber | bool |
+| int8 | NSNumber | long long |
+| int2 | NSNumber | short |
+| int4 | NSNumber | integer |
+| text | NSString |
+| oid | NSNumber | unsigned integer |
+| float4 | NSNumber | float |
+| float8 | NSNumber | double float |
+| unknown | NSString ||
+| varchar | NSString ||
 
 Unsupported types are converted into NSData objects. Any value which is NULL is converted into an `[NSNull null]` object. Arrays must be currently be one-dimensional, otherwise an exception is raised.
 
