@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+TableOfContents
+>>>>>>> ae80e643ae7847916a8e27969fde79911fd17c5e
 
 This set of frameworks and test applications provides a kit of frameworks and tools for deploying the PostgreSQL database on the Mac OS X operating system. For more information on PostgreSQL see: http://www.postgresql.org/.
 
