@@ -475,7 +475,7 @@ Additional messages from the backup process are sent to the delegate using the m
 
 ## Examples
 
-There are two examples of embedding a server, which are part of the XCode project. The first is the [PGServer] which demonstrates all the features of embedding a server in a Cocoa application, and includes demonstrations of all the features of PGServerKit. The second is [http://code.google.com/p/postgres-kit/source/browse/#svn%2Ftrunk%2Fsrc%2FExample%2FPGFoundationServer PGFoundationServer]
+There are two examples of embedding a server, which are part of the XCode project. The first is the [[PGServer]] which demonstrates all the features of embedding a server in a Cocoa application, and includes demonstrations of all the features of PGServerKit. The second is [[PGFoundationServer]]
 which is a much simpler command-line example.
 
 ## Limitations
