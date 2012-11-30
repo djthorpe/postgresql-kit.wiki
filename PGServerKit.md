@@ -455,7 +455,7 @@ TBD
 
 You can perform backups of server data in foreground or background, but you will need to reserve enough space for the backup beforehand. Presently, the backup files are compressed in *gzip* format as one large file. In the future, it's likely that the backup system may split the data into 1GB chunks. There is no need to stop the server to perform the backup.
 
-The two methods for performing backups are `[[FLXPostgresServer sharedServer] backupToFolderPath:superPassword:]` and `[[FLXPostgresServer sharedServer] backupInBackgroundToFolderPath:superPassword:]`. The former method returns the path to the backup file, and the latter method returns a boolean value indicating the successful initiation of the backup. Filenames for the backups are auto-generated, and usually end with a `.sql.gz` suffix.
+The two methods for performing backups are X and Y. The former method returns the path to the backup file, and the latter method returns a boolean value indicating the successful initiation of the backup. Filenames for the backups are auto-generated, and usually end with a `.sql.gz` suffix.
 
 The delegate method `backupStateDidChange:` is called when the backup begins and ends:
 
