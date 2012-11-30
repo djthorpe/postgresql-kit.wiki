@@ -261,9 +261,9 @@ The first method is called by the server whenever the server state changes. The 
 @end
 ```
 
-### Configuration, Access Control  and Encryption
+## Configuration, Access Control  and Encryption
 
-#### The PGServerConfiguration class
+### The PGServerConfiguration class
 
 The server configuration file is kept in the data folder in a file named `postgres.conf`, and can be edited directly or manipulated through a `PGServerConfiguration` object. The following method is used to obtain the configuration:
 
@@ -376,7 +376,7 @@ When parameters have been successfully set, the `modified` property of the `PGSe
 
 See the sample code in `PGServer` for further examples of modifying the configuration file.
 
-#### The PGServerHostAccess class
+### The PGServerHostAccess class
 
 By default, the server is available to all locally running processes and/or all remote clients, depending on whether the hostname is set. In addition, any local user is 'trusted' without requiring password. Access control will need to be implemented to ensure that access to the server instance is secured. The PGServerHostAccess class can be used to change who has access to the server, locally and remotely.
 
@@ -447,7 +447,7 @@ The `PGServerHostAccessLine` class has the following methods:
 ```
 
 
-#### Encrypted data transfer
+### Encrypted data transfer
 
 TBD
 
