@@ -1,4 +1,3 @@
-
 This framework is used to start, stop and restart a PostgresSQL server programatically, as a background process to the main executing process. The case for doing this is fairly limited, since you would ideally run your database server separately from any user-process. However, you may wish to have a feature-rich data storage engine in your application (you could also use CoreData or SQLite, of course). You should check out [[PGServer]] or [[PGFoundationServer]] example source code to see how you can use this framework in your own applications.
 
 ## An Introduction to compiling and using the framework
@@ -453,25 +452,7 @@ TBD
 
 ## Performing backups
 
-You can perform backups of server data in foreground or background, but you will need to reserve enough space for the backup beforehand. Presently, the backup files are compressed in *gzip* format as one large file. In the future, it's likely that the backup system may split the data into 1GB chunks. There is no need to stop the server to perform the backup.
-
-The two methods for performing backups are X and Y. The former method returns the path to the backup file, and the latter method returns a boolean value indicating the successful initiation of the backup. Filenames for the backups are auto-generated, and usually end with a `.sql.gz` suffix.
-
-The delegate method `backupStateDidChange:` is called when the backup begins and ends:
-
-```objc
-@interface NSObject (FLXServerDelegate)
--(void)backupStateDidChange:(NSString* )theMessage;
-@end
-```
-
-The state of the backup process can be determined using the `[[FLXPostgresServer sharedServer] backupState]` and `[[FLXPostgresServer sharedServer] backupStateAsString]` methods, which return an enumeration of type `FLXServerState` and an `NSString` respectively. The values of FLXServerState are:
-
- * `FLXBackupStateIdle` - Backup is not running
- * `FLXBackupStateRunning` - Backup is in progress
- * `FLXBackupStateError` - Backup did not complete successfully and is aborted
-
-Additional messages from the backup process are sent to the delegate using the method `serverMessage`.
+TBD
 
 ## Examples
 
