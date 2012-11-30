@@ -1,14 +1,13 @@
-Framework for programmatically running a PostgreSQL server
 
-This framework is used to start, stop and restart a PostgresSQL server programatically, as a background process to the main executing process. The case for doing this is fairly limited, since you would ideally run your database server separately from any user-process. However, you may wish to have a feature-rich data storage engine in your application (you could also use !CoreData or SQLite, of course). You should check out [PGServer] or [PGFoundationServer](http://code.google.com/p/postgres-kit/source/browse/#svn%2Ftrunk%2Fsrc%2FExample%2FPGFoundationServer) example source code to see how you can use this framework in your own applications.
+This framework is used to start, stop and restart a PostgresSQL server programatically, as a background process to the main executing process. The case for doing this is fairly limited, since you would ideally run your database server separately from any user-process. However, you may wish to have a feature-rich data storage engine in your application (you could also use CoreData or SQLite, of course). You should check out [[PGServer]] or [[PGFoundationServer]] example source code to see how you can use this framework in your own applications.
 
-==An Introduction to compiling and using the framework==
+### An Introduction to compiling and using the framework
 
-The `PGServerKit.framework` is compiled from the XCode project, to produce a framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
+The `PGServerKit.framework` is compiled from the XCode project, to produce a framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory `../Frameworks` instead.
 
 To access the server from your source code, create a controller class. If you're creating a Foundation command-line tool, here is how your `main()` method might look:
 
-{{{
+```
 #import <Foundation/Foundation.h>
 #import "PGFoundationServer.h"
 
@@ -20,11 +19,11 @@ int main (int argc, const char* argv[]) {
 	}
     return returnValue;
 }
-}}}
+```
 
 The `run` method for your controller should create a server object pointing to a particular data folder, and set the controller to be the PGServer delegate:
 
-{{{
+```
 #import <PGServerKit/PGServerKit.h>
 
 @implementation PGFoundationServer
@@ -38,12 +37,12 @@ The `run` method for your controller should create a server object pointing to a
 }
 
 @end
-}}}
+```
 
 This data path does not necessarily need to contain an existing set of data, since one of the tasks of PGServer is to initialize the data directory. Here's an example method which can return a data path
 under the user's `~/Library/Application Support` folder:
 
-{{{
+```
 @implementation PGFoundationServer
 
 -(NSString* )dataPath {
@@ -54,11 +53,11 @@ under the user's `~/Library/Application Support` folder:
 }
 
 @end
-}}}
+```
 
 A run loop is required since PGServer currently uses timing mechanisms to check on the status of the server occasionally. For Cocoa applications, there is an implicit run loop. However, for Foundation (command line) applications you will need to create your own run loop. Here is the full `start` method:
 
-{{{
+```
 @implementation PGFoundationServer
 
 -(void)run {
@@ -78,11 +77,11 @@ A run loop is required since PGServer currently uses timing mechanisms to check 
 }
 
 @end
-}}}
+```
 
 Once a run loop is in place, it is possible to `start`, `stop`, `restart` and `reload` the server at will, but these must be called from external simuli. Here's a method which starts the server:
 
-{{{
+```
 @implementation PGFoundationServer
 
 -(void)start {
@@ -95,13 +94,13 @@ Once a run loop is in place, it is possible to `start`, `stop`, `restart` and `r
 }
 
 @end
-}}}
+```
 
 The methods `[PGServer start]`, `[PGServer stop]`, `[PGServer reload]` and `[PGServer restart]` simply send signals to the server and return a boolean success condition to indicate successful signalling.
 
 To determine if a signalling operation was successful, check the `state` of the PGServer object as it changes. You can do this either by polling or by implementing the delegate method `pgserver:stateChange:`. Here's some example code which triggers signals based on the changing state of the PGServer object:
 
-{{{
+```
 @implementation PGFoundationServer
 
 -(void)pgserver:(PGServer* )server stateChange:(PGServerState)state {
@@ -129,11 +128,11 @@ To determine if a signalling operation was successful, check the `state` of the 
 }
 
 @end
-}}}
+```
 
 You may want to display output from the server on the screen. In which case, you can pick up messages from the server by implementing the delegate method:
 
-{{{
+```
 @implementation PGFoundationServer
 
 -(void)pgserver:(PGServer* )server message:(NSString* )message {
@@ -141,33 +140,33 @@ You may want to display output from the server on the screen. In which case, you
 }
 
 @end
-}}}
+```
 
 In the following sections, we will go into further details on using the framework.
 
-==PGServer Class==
+### PGServer Class
 
-===Starting the server===
+#### Starting the server
 
 There are three methods for starting the server:
 
-{{{
+```
 @interface PGServer
 -(BOOL)start;
 -(BOOL)startWithPort:(NSUInteger)port; 
 -(BOOL)startWithNetworkBinding:(NSString* )hostname port:(NSUInteger)port;
 @end
-}}}
+```
 
 The first of these methods will signal the server to start, allowing access to the database through local socket-based communication only (no access via the network). The second is similar, but uses a custom PostgreSQL port number for communication. The third version binds the server to a network interface. You can bind to all network interfaces using "`*`" as the network binding parameter. To use the default PostgreSQL port use the global variable `PGServerDefaultPort` (the default port is usually 5432). Here are some examples:
 
-{{{
+```
   // start server with local communication only
   [server start];
 
   // start server and bind to all network interfaces with standard port
   [server startWithNetworkBinding:@"*" port:PGServerDefaultPort];
-}}}
+```
 
 As well as setting the network binding as "`*`" (which binds the server to every network port) you can bind the server to particular ports on your computer by specifying the IP address of the port you wish to bind to. When calling `start`, the following things will occur:
 
@@ -179,11 +178,11 @@ As well as setting the network binding as "`*`" (which binds the server to every
 The server object will eventually settle to either `PGServerStateRunning` or `PGServerStateAlreadyRunning` in the background. If there is an error starting up the server, the state will change to `PGServerStateError`.
 
 
-===Stopping, reloading and restarting===
+#### Stopping, reloading and restarting
 
 You can use the following methods to perform other server operations:
 
-{{{
+```
 @interface PGServer
 
 -(BOOL)stop;
@@ -191,7 +190,7 @@ You can use the following methods to perform other server operations:
 -(BOOL)reload;
 
 @end
-}}}
+```
 
 Again, these generally return directly with a success condition, but the state of the server will change in the background to reflect progress of completion. The `reload` method will simply ask the server to reload the configuration files, whereas `restart` will stop and then start the server. You will want to use the former method to pick up certain configuration file changes.
 
@@ -213,7 +212,8 @@ There are various other states that occur, but they are only transient. Once the
 ===Returning information about the server===
 
 The following properties provide information on the server:
-{{{
+
+```
 @interface PGServer
 
 @property (readonly) NSString* version;  // server version
@@ -229,13 +229,13 @@ The following properties provide information on the server:
 +(NSString* )stateAsString:(PGServerState)theState;
 
 @end
-}}}
+```
 
 ===Implementing a delegate===
 
 Your delegate should implement optional methods in the `<PGServerDelegate>` protocol:
 
-{{{
+```
 @protocol PGServerDelegate <NSObject>
 
 @optional
@@ -243,11 +243,11 @@ Your delegate should implement optional methods in the `<PGServerDelegate>` prot
 -(void)pgserver:(PGServer* )sender message:(NSString* )message;
 
 @end
-}}}
+```
 
 The first method is called by the server whenever the server state changes. The second method is called when the server emits a message. Here is an example of implementing these methods:
 
-{{{
+```
 @implementation PGFoundationServer
 
 -(void)pgserver:(PGServer* )server message:(NSString* )message {
@@ -259,7 +259,7 @@ The first method is called by the server whenever the server state changes. The 
 }
 
 @end
-}}}
+```
 
 == Configuration, Access Control  and Encryption ==
 
@@ -267,17 +267,17 @@ The first method is called by the server whenever the server state changes. The 
 
 The server configuration file is kept in the data folder in a file named `postgres.conf`, and can be edited directly or manipulated through a `PGServerConfiguration` object. The following method is used to obtain the configuration:
 
-{{{
+```
 @interface PGServer
 
 -(PGServerPreferences* )configuration;
 
 @end
-}}}
+```
 
 The method will return `nil` if the configuration could not be loaded (for example, if the server has not yet been initialized). The configuration object has the following properties:
 
-{{{
+```
 @interface PGServerConfiguration
 
 @property (readonly) NSString* path;
@@ -286,7 +286,7 @@ The method will return `nil` if the configuration could not be loaded (for examp
 @property (readonly) NSArray* lines;
 
 @end
-}}}
+```
 
 The `path` property is the path to the configuration file. The `modified` is set to `YES` when a modification of the properties has occured. The `keys` property is an array of `NSString` objects for the modifiable configuration parameters, and `lines` is an array of `PGServerConfigurationLine` objects (you wouldn't normally need to use this).
 
@@ -294,7 +294,7 @@ The parameters are described here: "http://www.postgresql.org/docs/9.1/static/ru
 
 To get parameter properties, use the following methods:
 
-{{{
+```
 @interface PGServerConfiguration
 
 -(NSObject* )objectForKey:(NSString* )key;
@@ -303,13 +303,13 @@ To get parameter properties, use the following methods:
 -(NSString* )commentForKey:(NSString* )key;
 
 @end
-}}}
+```
 
 Returned objects are generally of class `NSString` or `NSNumber` (where the `NSNumber` is either a `BOOL`, `NSInteger` or `double` variant). The "suffix" is returned for NSInteger type parameters when specifying time or memory units, for example 'kB', 'MB', 'ms' or 'sec'.
 
 To set parameter values, use the following methods:
 
-{{{
+```
 @interface PGServerConfiguration
 
 -(BOOL)setObject:(NSObject* )value forKey:(NSString* )key error:(NSError** )error;
@@ -317,11 +317,11 @@ To set parameter values, use the following methods:
 -(BOOL)setSuffix:(NSObject* )value forKey:(NSString* )key error:(NSError** )error;
 
 @end
-}}}
+```
 
 These methods will return NO if there was an issue setting the parameter. There are also some helper functions:
 
-{{{
+```
 @interface PGServerConfiguration
 
 -(BOOL)setString:(NSString* )value forKey:(NSString* )key error:(NSError** )error;
@@ -330,17 +330,17 @@ These methods will return NO if there was an issue setting the parameter. There 
 -(BOOL)setBool:(BOOL)value forKey:(NSString* )key error:(NSError** )error;
 
 @end
-}}}
+```
 
 As well as returning NO, an error object is returned in when there is a parameter mis-match. For example:
 
-{{{
+```
   PGServerConfiguration* config = [server configuration];
   NSError* error = nil;
   if([config setDouble:0.5 forKey:@"max_connections" error:&error]==NO) {
     NSLog(@"Error: %@",error);
   }
-}}}
+```
 
 You can use two methods to write the configuration file, or revert it to the same as the configuration file on disk:
 
