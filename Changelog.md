@@ -1,7 +1,9 @@
-#summary Changes to PostgresqlKit
-#sidebar TableOfContents
 
-==November 12th 2012==
+#November 30th 2012
+
+In the process of moving project from Google Code to github
+
+#November 12th 2012
 
 Note: After a long hiatus, alpha005 will be released sometime towards the end of 2012 or early in 2013. Changes will include:
 
@@ -13,7 +15,7 @@ Note: After a long hiatus, alpha005 will be released sometime towards the end of
 There is still some work to do to create a new alpha release.
 
 
-==alpha004==
+#alpha004
 
 November 22nd 2009
 
@@ -25,7 +27,7 @@ Tagged 'alpha004' n the repository and uploaded a new .zip file which only inclu
   * Unit tests and types are still not finished
 
 
-==alpha003==
+#alpha003
 
 March 15th 2009
 
