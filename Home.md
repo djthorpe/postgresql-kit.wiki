@@ -14,7 +14,7 @@ The code provided will compile to the following products:
 
 Here is a screenshot of the PGServer application, after the initialization of a new database server:
 
-https://raw.github.com/wiki/djthorpe/postgresql-kit/screenshots/PGServer.png
+![PGServer screenshot](/wiki/djthorpe/postgresql-kit/screenshots/PGServer.png)
 
 #Compiling
 
