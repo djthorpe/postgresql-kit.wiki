@@ -1,4 +1,3 @@
-
 This set of frameworks and test applications provides a kit of frameworks and tools for deploying the PostgreSQL database on the Mac OS X operating system. For more information on PostgreSQL see: http://www.postgresql.org/.
 
 The code provided will compile to the following products:
@@ -13,7 +12,9 @@ The code provided will compile to the following products:
 
 #Screenshots!
 
-TBD
+Here is a screenshot of the PGServer application, after the initialization of a new database server:
+
+![PGServer screenshot](https://raw.github.com/wiki/djthorpe/postgresql-kit/screenshots/PGServer.png)
 
 #Compiling
 
