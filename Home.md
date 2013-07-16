@@ -6,9 +6,15 @@ The code provided will compile to the following products:
 
   * [[PGClientKit]] provides an embedded client library, which is simply an interface to the normal postgres "libpq" library, for Mac and iOS. It translates many PostgreSQL types to and from native Foundation types (NSString, NSNumber, etc) and a way to extend to support more types.
 
+  * [[PGSchemaKit]] is a framework for managing database schemas. You can include this framework in your applications, and
+    have your databases automatically upgrade when your schema is upgraded.
+
   * [[PGServer]] is a user-space server application which allows you to configure, run, administer and monitor a PostgresSQL server. It's purely an example of using PGServerKit and PGClientKit, since running a postgresql server in user-space isn't necessarily the best approach. 
 
   * [[PGClient]] is a user-space client application which allows you to administer and use a remote PostgreSQL server. Again, it's an example of using PGClientKit to connect to remote databases.
+
+  * [[PGSchemaManager]] is a client-application to manage schemas in your databases. Given a set of schema files, it will
+    create, update and drop schemas and data.
 
 #Screenshots!
 
@@ -30,4 +36,4 @@ The built frameworks should be workable on Intel based machines, for Lion 10.7 6
 
 #Limitations
 
-This software is in development and as such there are plenty of limitations and probably issues. These are listed on each component page. If you know of any issues or feature requests, please let me know and I may be able to help out.Welcome to the postgresql-kit wiki!
+This software is in development and as such there are plenty of limitations and probably issues. These are listed on each component page. If you know of any issues or feature requests, please let me know and I may be able to help out.

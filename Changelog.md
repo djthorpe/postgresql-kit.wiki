@@ -1,15 +1,21 @@
 
+### July 2013
+
+Added PGSchemaKit and PGSchemaManager which will be able to maintain database schemas.
+
 ### November 30th 2012
 
 In the process of moving project from Google Code to github
 
 ### November 12th 2012
 
-Note: After a long hiatus, alpha005 will be released sometime towards the end of 2012 or early in 2013. Changes will include:
+Note: After a long hiatus, alpha005 will be released sometime towards the end of 2013. Changes will include:
 
   * Deprecated old frameworks, applications and preference pane
   * New frameworks PGServerKit, PGClientKit and PGDataKit
   * New applications PGServer and PGClient as companions to above frameworks
+  * A way to manage schemas in your applications (and a separate application to do it)
+  * An object-orientated framework for easy persistent storage of objects
   * Updated version of postgresql to 9.1.5
 
 There is still some work to do to create a new alpha release.
