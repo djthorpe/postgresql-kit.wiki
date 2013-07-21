@@ -16,7 +16,7 @@ Here's an example `.schema.xml` file which defines a type and a table:
 	<requires name="pgschema.base" version="1"/>
 	<create>
 		<create-type name="e_entrytype">
-		  ENUM('work-email','work-phone','home-phone','work-address')
+			ENUM('work-email','work-phone','home-phone','work-address')
 		</create-type>
 		<create-table name="t_person" observe="insert update delete">
 			uuid SERIAL NOT NULL PRIMARY KEY,
@@ -36,12 +36,12 @@ Here's an example `.schema.xml` file which defines a type and a table:
 </product>
 ```
 
-The framework also defines mechanisms for keeping track of changes to tables.
-You can add 'observers' to be notified when tables have rows updated, inserted
-or deleted. This would allow you to reflect data changes in your client as 
-soon as databases are changed, from any source. This is an important requirement
-when developing applications which use data sources shared amongst several
-parties.
+The framework also defines mechanisms for keeping track of changes to table 
+data. You can add 'observers' to be notified when tables have rows updated,
+inserted or deleted. This would allow you to reflect data changes in your 
+client as soon as databases are changed, from any source. This is an important
+requirement when developing applications which use data sources shared amongst
+several parties.
 
 The application [[PGSchemaManager]] demonstrates how to implement management
 of database schemas.
@@ -204,7 +204,7 @@ The ability to drop installed schema prouct versions is not yet implemented.
 
 The ability to update installed schema prouct versions is not yet implemented.
 
-#### Adding observers to database table changes
+#### Adding observers for table data changes
 
 The ability to be notified on database table changes is not yet implemented.
 
@@ -250,7 +250,6 @@ Here is a template for a typical schema product file:
 	</update>
 </product>
 ```
-
 
 ### Limitations
 
