@@ -1,5 +1,5 @@
 
-# Introduction
+### Introduction
 
 This framework can be used for managing database schemas. For example, you
 may want to define a set of types, tables, views, functions and triggers for
@@ -7,16 +7,47 @@ one set of functionalty, and then another set for a second set of functionality.
 You may also want to make the second set of functionality dependent on the
 creation of the first set. We call these sets of functionality 'products'.
 
+Here's an example `.schema.xml` file which defines a type and a table:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<product name="com.mutablelogic.addressbook" version="1">
+	<comment>Address book functionality</comment>
+	<requires name="pgschema.base" version="1"/>
+	<create>
+		<create-type name="e_entrytype">
+		  ENUM('work-email','work-phone','home-phone','work-address')
+		</create-type>
+		<create-table name="t_person" observe="insert update delete">
+			uuid SERIAL NOT NULL PRIMARY KEY,
+			name VARCHAR(200) NOT NULL
+		</create-table>
+		<create-table name="t_detail" observe="insert update delete">
+			person INT REFERENCES t_person (uuid),
+			CHAR(100) NOT NULL,
+			entry_type e_entrytype
+		</create-table>
+	</create>
+	<drop>
+		<drop-table name="t_detail"/>
+		<drop-table name="t_person"/>
+		<drop-type name="e_entrytype"/>
+	</drop>
+</product>
+```
+
 The framework also defines mechanisms for keeping track of changes to tables.
 You can add 'observers' to be notified when tables have rows updated, inserted
 or deleted. This would allow you to reflect data changes in your client as 
 soon as databases are changed, from any source. This is an important requirement
-when developing applications which use shared data sources.
+when developing applications which use data sources shared amongst several
+parties.
 
 The application [[PGSchemaManager]] demonstrates how to implement management
 of database schemas.
 
-# Using the framework
+
+### Using the framework
 
 To use this framework, include it in your application's `Frameworks` folder, 
 and include your schema product files (with extension `.schema.xml`) in your 
@@ -45,7 +76,7 @@ example,
 }
 ```
 
-## Creating a PGSchemaManager object
+#### Creating a PGSchemaManager object
 
 The constructor method requires a database connection with appropriate
 permissions. The `name` argument of the constructor is used to override the
@@ -54,7 +85,7 @@ database catalog. If the `name` argument is `nil`, then the `public` schema
 is used. If the schema doesn't yet exist, if will be created when the `create`
 or `update` methods are called.
 
-## Adding a search path
+#### Adding a search path
 
 The `addSearchPath` method is used to trigger the search for schema product
 files. These need to have the extension `.schema.xml`:
@@ -88,7 +119,7 @@ method to add the resources folder:
 }
 ```
 
-## Enumerating available and installed products
+#### Enumerating available and installed products
 
 Once a search path is added, the `products` property can be used to enumerate 
 available products to install. More than one search path can be added by calling
@@ -112,14 +143,12 @@ Each product is of type `PGSchemaProduct` and includes the folowing methods:
 @end
 ```
 
-## Creating schema products
+#### Creating schema products
 
 There are two phases to installing a product. The first is to do a 'dry run'
 to ensure a product can be installed. The second is to run through the
 instructions actually create the types, tables, views, functions and triggers
 which comprise the product.
-
-To do either, use the following method:
 
 ```objc
 @interface PGSchemaManager (Methods)
@@ -166,21 +195,21 @@ You would typically use the following example code:
 }
 ```
 
-## Dropping schema products
+#### Dropping schema products
 
-```objc
-@interface PGSchemaManager (Methods)
--(BOOL)drop:(PGSchemaProduct* )product dryrun:(BOOL)isDryrun error:(NSError** )error;
-@end
-```
+The ability to drop installed schema prouct versions is not yet implemented.
 
 
-## Updating schema product versions
+#### Updating schema product versions
 
 The ability to update installed schema prouct versions is not yet implemented.
 
+#### Adding observers to database table changes
 
-# Schema Product Files
+The ability to be notified on database table changes is not yet implemented.
+
+
+### Schema Product Files
 
 A "schema product" is a set of instructions for creating and dropping
 a single schema product version. Each is an XML file including the following
@@ -195,39 +224,34 @@ elements:
     this product and version.
   * The `<drop>` node includes instructions for removing the schema for this
     product and version.
-	
-For example, the following schema product file, `pgschema.base.schema.xml`
-includes instructions for managing the basic information for managing schemas:
+
+Here is a template for a typical schema product file:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<product name="com.mutablelogic.pgschema.base" version="1">
-	<comment>
-		Provides product and serial number services for all postgresql-kit
-		functionality, see https://github.com/djthorpe/postgresql-kit/wiki
-		for more information.
-	</comment>
+<product name="[product name]" version="[product version]">
+
+	<comment>[comment about the product]</comment>
+
+	<requires name="[name of dependent product]" version="[version of product required]"/>
+	...
+	<requires name="[name of dependent product]" version="[version of product required]"/>
+
 	<create>
-		<create-table name="t_product">
-			product_version CHAR(80) NOT NULL,
-			comment VARCHAR(200),
-			date_installed TIMESTAMP NOT NULL,
-			PRIMARY KEY (product_version)
-		</create-table>
-		<create-table name="t_serial">
-			class        CHAR(32) NOT NULL,
-			serial       INTEGER NOT NULL DEFAULT 0,
-			PRIMARY KEY (class),
-			CONSTRAINT CHECK (CHAR_LENGTH(class) > 0),
-			CONSTRAINT CHECK (serial > 0)
-		</create-table>
+		...create statements...
 	</create>
+
 	<drop>
-		<drop-table name="t_product"/>
-		<drop-table name="t_serial"/>
+		...drop statements...
 	</drop>
+
+	<update from="[version]">
+		...update statements...
+	</update>
 </product>
 ```
 
-#Limitations
+
+### Limitations
+
 
