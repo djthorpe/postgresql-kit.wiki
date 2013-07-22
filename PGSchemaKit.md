@@ -3,11 +3,12 @@
 
 This framework can be used for managing database schemas. For example, you
 may want to define a set of types, tables, views, functions and triggers for
-one set of functionalty, and then another set for a second set of functionality.
-You may also want to make the second set of functionality dependent on the
+one set of functionalty, and then add additional functionality. You may 
+also want to make the second set of functionality dependent on the
 creation of the first set. We call these sets of functionality 'products'.
 
-Here's an example `.schema.xml` file which defines a type and a table:
+Here's an example `.schema.xml` file which defines a type and a table
+within a single 'product':
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -44,7 +45,8 @@ requirement when developing applications which use data sources shared amongst
 several parties.
 
 The application [[PGSchemaManager]] demonstrates how to implement management
-of database schemas.
+of database schemas, and a future one will demonstrate being notified
+on changes.
 
 
 ### Using the framework
@@ -53,6 +55,10 @@ To use this framework, include it in your application's `Frameworks` folder,
 and include your schema product files (with extension `.schema.xml`) in your 
 application's `Resources` folder. Import the header file 
 `<PGSchemaKit/PGSchemaKit.h>` in any code.
+
+
+
+#### Using a PGSchemaManager object
 
 The `PGSchemaManager` object can be used to manage database schemas. Within your 
 application startup, you will then need to create a `PGSchemaManager` object. For 
@@ -76,14 +82,13 @@ example,
 }
 ```
 
-#### Creating a PGSchemaManager object
-
 The constructor method requires a database connection with appropriate
 permissions. The `name` argument of the constructor is used to override the
 schema name, so it is possible to install the same product more than once in a
 database catalog. If the `name` argument is `nil`, then the `public` schema
 is used. If the schema doesn't yet exist, if will be created when the `create`
 or `update` methods are called.
+
 
 #### Adding a search path
 
@@ -147,7 +152,7 @@ Each product is of type `PGSchemaProduct` and includes the folowing methods:
 
 There are two phases to installing a product. The first is to do a 'dry run'
 to ensure a product can be installed. The second is to run through the
-instructions actually create the types, tables, views, functions and triggers
+instructions actually create the types, tables, indexes, views, functions and triggers
 which comprise the product.
 
 ```objc
