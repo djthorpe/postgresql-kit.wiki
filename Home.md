@@ -1,6 +1,6 @@
 This set of frameworks and test applications provides a kit of frameworks and
-tools for deploying the PostgreSQL database on the Mac OS X operating system.
-For more information on PostgreSQL see: http://www.postgresql.org/.
+tools for deploying the PostgreSQL database on the Mac OS X operating system and
+on iOS. For more information on PostgreSQL see: http://www.postgresql.org/.
 
 The code provided will compile to the following products:
 
@@ -29,7 +29,8 @@ The code provided will compile to the following products:
 
   * [[PGClient]] is a user-space client application which allows you to 
     administer and use a remote PostgreSQL server. Again, it's an example of 
-	using PGClientKit to connect to remote databases.
+	using PGClientKit to connect to remote databases. There are variants of
+	PGClientKit for Mac and iOS.
 
   * [[PGSchemaManager]] is a client-application to manage schemas in your 
     databases, demonstrating the use of [[PGSchemaKit]]. Given a set of schema
@@ -51,19 +52,18 @@ Here is the PGServer configuration screen:
 More screenshots of [[PGServer]] and [[PGClient]] on their respective product
 pages.
 
-#Compiling
+#Building
 
-There are several targets in the XCode project. You'll need to build the 
-"Build Everything Useful!" target to compile everything at once. You will end
-up with two frameworks and the applications in the Products directory. During 
-compilation, postgresql-9.1.5.tar is uncompressed and compiled. If you don't 
-do this step first the other targets will not build. The tar file is
-uncompressed to ${DERIVED_SOURCES_DIR}. The build is performed and the results
-of the build are placed in ${BUILT_PRODUCTS_DIR}. A link to the current 
-binaries is made from "postgres-current".
+There are several targets in the XCode project. Some of these are for the 
+Mac OS X platform, and some for iOS. To compile everything for release, you'll
+need to run the following command:
 
-The built frameworks should be workable on Intel based machines, for Lion 
-10.7 64-bit and above.
+```sh
+etc/build-all.sh
+```
+
+The built frameworks for Macintosh work with Mac 10.8 and the ones for iOS
+should work for 6.1 and above.
 
 #Limitations
 

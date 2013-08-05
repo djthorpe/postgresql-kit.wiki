@@ -1,4 +1,8 @@
 
+### August 2013
+
+Added ability to compile PGClientKit for iOS
+
 ### July 2013
 
 Added PGSchemaKit and PGSchemaManager which will be able to maintain database schemas.
