@@ -55,7 +55,8 @@ int main(int argc, char** argv) {
 
 To connect to a PostgreSQL server, you'll need to construct an NSURL object
 which describes the endpoint. Connection URL's can use any form 
-described [http://www.postgresql.org/docs/9.2/static/libpq-connect.html#LIBPQ-CONNSTRING][here]. 
+described at http://www.postgresql.org/docs/9.2/static/libpq-connect.html#LIBPQ-CONNSTRING
+
 The method can be set as:
 
   * `postgresql://` and `pgsql://` sets `sslmode` as `prefer`
