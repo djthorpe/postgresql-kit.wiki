@@ -83,7 +83,7 @@ methods in order to construct URLs:
 For example, you may want to construct and connect to a local database:
 
 ```objc
-    PGConnection* db = [[PGConnection alloc] init];
+	PGConnection* db = [[PGConnection alloc] init];
 	NSURL* dsn = [NSURL URLWithLocalDatabase:@"postgresql" username:@"postgresql" params:nil];
 	NSError* error = nil;
 	if([db connectWithURL:dsn error:&error]==NO) {
@@ -91,7 +91,27 @@ For example, you may want to construct and connect to a local database:
 	}
 ```
 
-It is suggested to disallow storing or passing the password as part of the URI connection information. If you need to pass a password into the connection flow, then implement the delegate `connectionPasswordForParameters:` instead (see below).
+Alternatively, connect to a remote server and force encrypted connections:
+
+```objc
+	PGConnection* db = [[PGConnection alloc] init];
+	NSURL* dsn = [NSURL URLWithHost:@"remote.database" ssl:YES database:@"postgresql" username:@"postgresql" params:@{ @"connect_timeout": @"20" }];
+	NSError* error = nil;
+	if([db connectWithURL:dsn error:&error]==NO) {
+		...
+	}
+```
+
+It is suggested to disallow storing or passing the password as part of the URI 
+connection information. If you need to pass a password into the connection
+flow, then implement the delegate `connectionPasswordForParameters:` 
+instead (see below on implementing a delegate).
+
+## Connecting in the foreground and background
+
+
+
+## Performing simple queries
 
 To perform a simple query, it's possible to use an `execute` method. For example,
 
