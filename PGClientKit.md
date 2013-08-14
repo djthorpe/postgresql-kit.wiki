@@ -1,16 +1,44 @@
 
-This framework is use for communication with a PostgreSQL server from your Cocoa application. It uses the PostgreSQL library `libpq` to do most of the work, but also provides a bridge between PostgreSQL data types and NSObject data types (see below for what is supported).
+This framework is use for communication with a PostgreSQL server from your 
+Cocoa or iOS application. It uses the PostgreSQL library `libpq` to do most of
+the work, but also provides a bridge between PostgreSQL data types and NSObject
+plus other native types (see below for what is supported).
 
-*This framework is currently in development*
+## Building the Frameworks
 
-##Compiling and using the Framework
+There are two targets for the framework, one for the Mac OS platform and one
+for the iOS platform. 
 
-The `PGClientKit.framework` is compiled from the XCode project, to produce frameworks for Mac targets, It embeds the PostgreSQL libraries within the framework. You should place this framework within your 'Frameworks' directory within your application bundle (a 'Copy Files' phase in your target). If you're creating a shell tool, it needs to reference the framework within a directory ../Frameworks instead.
+If you want to build the iOS framework from scratch, you'll need to also
+clone the `iOS-Universal-Framework` from Github
+(https://github.com/kstenerud/iOS-Universal-Framework) in order to actually
+perform the build. Alternatively, just use a release or debug version from the
+https://github.com/djthorpe/postgresql-kit/releases folder.
 
-To use the framework within your source code, include the header file and create a PGConnection object:
+If you wish to compile your own, use the following commands when you
+are located in the project folder:
+
+```
+CONFIGURATION=Release
+xcodebuild -target "PGClientKit_ios" -configuration ${CONFIGURATION} || exit -1
+xcodebuild -target "PGClientKit_mac" -configuration ${CONFIGURATION} || exit -1
+```
+
+The two target frameworks are `PGClientKit_ios.framework` and 
+`PGClientKit.framework`. Add these to your linked frameworks. For Mac OS X,
+you'll need to copy the framework into your Application as part of the
+build phases.
+
+
+To use the framework within your source code, include the header file and 
+create a PGConnection object:
 
 ```objc
+#if TARGET_OS_IPHONE
+#import <PGClientKit_ios/PGClientKit.h>
+#else
 #import <PGClientKit/PGClientKit.h>
+#endif
 
 int main(int argc, char** argv) {
   @autoreleasepool {
