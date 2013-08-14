@@ -27,11 +27,13 @@ xcodebuild -target "PGClientKit_mac" -configuration ${CONFIGURATION} || exit -1
 The two target frameworks are `PGClientKit_ios.framework` and 
 `PGClientKit.framework`. Add these to your linked frameworks. For Mac OS X,
 you'll need to copy the framework into your Application as part of the
-build phases.
+build phases: Simply add a "Copy Files" build phase and use "Frameworks" as the
+destination.
 
+## Using the framework
 
-To use the framework within your source code, include the header file and 
-create a PGConnection object:
+To use the framework within your source code, include the header file and
+create a PGConnection object. For example:
 
 ```objc
 #if TARGET_OS_IPHONE
@@ -43,19 +45,18 @@ create a PGConnection object:
 int main(int argc, char** argv) {
   @autoreleasepool {
     PGConnection* db = [[PGConnection alloc] init];
-    NSError* error;
-    NSURL* dbi = [NSURL URLWithString:@"pgsql://user@localhost/database/"];
-    if([db connectWithURL:dbi error:&error]==NO) {
-      NSLog(@"Error: %@",error);
-    }
-    // assume connected here, perform actions
-    ...   
+	...
   }
 }
 
 ```
 
-Connection URL's can use any form described [http://www.postgresql.org/docs/9.2/static/libpq-connect.html#LIBPQ-CONNSTRING][here]. The method can be set as:
+## Connection URL's
+
+To connect to a PostgreSQL server, you'll need to construct an NSURL object
+which describes the endpoint. Connection URL's can use any form 
+described [http://www.postgresql.org/docs/9.2/static/libpq-connect.html#LIBPQ-CONNSTRING][here]. 
+The method can be set as:
 
   * `postgresql://` and `pgsql://` sets `sslmode` as `prefer`
   * `postgresqls://` and `pgsqls://` sets `sslmode` as `require`
@@ -65,6 +66,28 @@ For example, here are some connection URI's:
 ```objc
 postgresql://user@:56/database
 pgsqls://other@localhost/otherdb?connect_timeout=10
+```
+
+The helper category `NSURL+PGAdditions` provides you with some convenience
+methods in order to construct URLs:
+
+```objc
+@interface NSURL (PGAdditions)
++(id)URLWithLocalDatabase:(NSString* )database username:(NSString* )username params:(NSDictionary* )params;
++(id)URLWithHost:(NSString* )host ssl:(BOOL)ssl database:(NSString* )database username:(NSString* )username params:(NSDictionary* )params;
++(id)URLWithHost:(NSString* )host port:(NSUInteger)port ssl:(BOOL)ssl database:(NSString* )database username:(NSString* )username params:(NSDictionary* )params;
+@end
+```
+
+For example, you may want to construct and connect to a local database:
+
+```objc
+    PGConnection* db = [[PGConnection alloc] init];
+	NSURL* dsn = [NSURL URLWithLocalDatabase:@"postgresql" username:@"postgresql" params:nil];
+	NSError* error = nil;
+	if([db connectWithURL:dsn error:&error]==NO) {
+		...
+	}
 ```
 
 It is suggested to disallow storing or passing the password as part of the URI connection information. If you need to pass a password into the connection flow, then implement the delegate `connectionPasswordForParameters:` instead (see below).
