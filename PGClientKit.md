@@ -75,8 +75,8 @@ methods in order to construct URLs:
 ```objc
 @interface NSURL (PGAdditions)
 +(id)URLWithLocalDatabase:(NSString* )database username:(NSString* )username params:(NSDictionary* )params;
-+(id)URLWithHost:(NSString* )host ssl:(BOOL)ssl database:(NSString* )database username:(NSString* )username params:(NSDictionary* )params;
-+(id)URLWithHost:(NSString* )host port:(NSUInteger)port ssl:(BOOL)ssl database:(NSString* )database username:(NSString* )username params:(NSDictionary* )params;
++(id)URLWithHost:(NSString* )host ssl:(BOOL)ssl username:(NSString* )username database:(NSString* )database  params:(NSDictionary* )params;
++(id)URLWithHost:(NSString* )host port:(NSUInteger)port ssl:(BOOL)ssl username:(NSString* )username database:(NSString* )database params:(NSDictionary* )params;
 @end
 ```
 
@@ -101,6 +101,21 @@ Alternatively, connect to a remote server and force encrypted connections:
 		...
 	}
 ```
+
+Instead of constructing and then connecting, you can use the following
+convenience method:
+
+```objc
+@interface PGConnection (Constructors)
++(PGConnection* )connectionWithURL:(NSURL* )theURL error:(NSError** )error;
+@end
+```
+
+This method constructs a connection object and attempts to connect to the
+endpoint in the foreground. On error, nil is returned and an error message
+is provided for display.
+
+
 
 It is suggested to disallow storing or passing the password as part of the URI 
 connection information. If you need to pass a password into the connection
