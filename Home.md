@@ -55,15 +55,20 @@ pages.
 #Building
 
 There are several targets in the XCode project. Some of these are for the 
-Mac OS X platform, and some for iOS. To compile everything for release, you'll
+Mac OS X platform, and some for iOS. To compile frameworks for release, you'll
 need to run the following command:
 
 ```sh
-etc/build-all.sh
+etc/build-frameworks.sh
 ```
 
 The built frameworks for Macintosh work with Mac 10.8 and the ones for iOS
-should work for 6.1 and above.
+should work for 6.1 and above. You can also run through the unit tests using 
+the following command:
+
+```sh
+etc/test-frameworks.sh
+```
 
 #Limitations
 
