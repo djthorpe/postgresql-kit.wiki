@@ -22,6 +22,9 @@ The code provided will compile to the following products:
 	necessary. It also includes technology to allow you to be notified when
 	rows within tables are inserted, updated and deleted.
 
+  * [[PGControlsKit]] contains user interface controls for building the Cocoa
+    applications, including PGConsoleView and PGTabView.
+
   * [[PGServer]] is a user-space server application which allows you to 
     configure, run, administer and monitor a PostgresSQL server. It's purely 
 	an example of using PGServerKit and PGClientKit, since running a postgresql
@@ -68,6 +71,14 @@ the following command:
 
 ```sh
 etc/test-frameworks.sh
+```
+
+You can also build the Mac OS X and iOS applications using the following two
+commands:
+
+```sh
+etc/build-macapps.sh
+etc/build-iosapps.sh
 ```
 
 #Limitations

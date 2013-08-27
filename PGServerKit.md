@@ -1,3 +1,4 @@
+
 This framework is used to start, stop and restart a PostgresSQL server programatically, as a background process to the main executing process. The case for doing this is fairly limited, since you would ideally run your database server separately from any user-process. However, you may wish to have a feature-rich data storage engine in your application (you could also use CoreData or SQLite, of course). You should check out [[PGServer]] or [[PGFoundationServer]] example source code to see how you can use this framework in your own applications.
 
 ## An Introduction to compiling and using the framework
@@ -147,17 +148,18 @@ In the following sections, we will go into further details on using the framewor
 
 ### Starting the server
 
-There are three methods for starting the server:
+There are four methods for starting the server:
 
 ```objc
 @interface PGServer
 -(BOOL)start;
--(BOOL)startWithPort:(NSUInteger)port; 
+-(BOOL)startWithPort:(NSUInteger)port;
+-(BOOL)startWithPort:(NSUInteger)port socketPath:(NSString* )socketPath;
 -(BOOL)startWithNetworkBinding:(NSString* )hostname port:(NSUInteger)port;
 @end
 ```
 
-The first of these methods will signal the server to start, allowing access to the database through local socket-based communication only (no access via the network). The second is similar, but uses a custom PostgreSQL port number for communication. The third version binds the server to a network interface. You can bind to all network interfaces using "`*`" as the network binding parameter. To use the default PostgreSQL port use the global variable `PGServerDefaultPort` (the default port is usually 5432). Here are some examples:
+The first of these methods will signal the server to start, allowing access to the database through local socket-based communication only (no access via the network). The second is similar, but uses a custom PostgreSQL port number for communication. The third method adds the ability to place the UNIX socket in a custom location. Finally, the fourth version binds the server to a network interface. You can bind to all network interfaces using "`*`" as the network binding parameter. To use the default PostgreSQL port use the global variable `PGServerDefaultPort` (the default port is usually 5432). Here are some examples:
 
 ```objc
   // start server with local communication only
