@@ -65,8 +65,8 @@ need to run the following command:
 etc/build-frameworks.sh
 ```
 
-The built frameworks for Macintosh work with Mac 10.8 and the ones for iOS
-should work for 6.1 and above. You can also run through the unit tests using 
+The built frameworks for Macintosh work with Mac 10.10 and the ones for iOS
+should work for 8.1. You can also run through the unit tests using 
 the following command:
 
 ```sh

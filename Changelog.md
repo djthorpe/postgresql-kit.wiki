@@ -1,4 +1,17 @@
 
+### January 2015
+
+Updated project for latest versions of OpenSSL, Postgresql, XCode, Mac OS and iOS
+for building. Currently builds for iOS but not for Mac OS X. The version numbers
+are now:
+
+  * Postgresql 9.4.0
+  * OpenSSL 1.0.1j
+  * Mac OS X 10.10 (64 bit)
+  * iOS 8.1 (architectures armv7, armv7s, arm64 and i386)
+
+Unit Tests have not been updated yet.
+
 ### August 2013
 
 Added ability to compile PGClientKit for iOS
