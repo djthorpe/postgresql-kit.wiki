@@ -9,12 +9,6 @@ plus other native types (see below for what is supported).
 There are two targets for the framework, one for the Mac OS platform and one
 for the iOS platform. 
 
-If you want to build the iOS framework from scratch, you'll need to also
-clone the `iOS-Universal-Framework` from Github
-(https://github.com/kstenerud/iOS-Universal-Framework) in order to actually
-perform the build. Alternatively, just use a release or debug version from the
-https://github.com/djthorpe/postgresql-kit/releases folder.
-
 If you wish to compile your own, use the following commands when you
 are located in the project folder:
 
