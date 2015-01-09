@@ -13,7 +13,45 @@ for querying remote databases, and `PGFoundationServer` implements a server-side
 
 ### PGFoundationApp
 
-TODO
+The `PGFoundationApp` class provides the foundation of the command-line applications. The class
+should be subclassed and some methods should implement application-specific code. In general
+the class provides the following:
+
+  * Sets up a run loop on the main thread, in order to service asynchronous method calls, 
+    when the `run` method is called;
+  * Calls the `setup` method (which can be overridden) in order to call any 
+    application-specific startup code;
+  * Waits until it receives the `stop` method call from the application or from
+    a process signal (SIGTERM or SIGINT). This can be overridden in the application
+	in order to gracefully tear down any resources;
+  * The application should then call `stoppedWithReturnValue:` in order to flag that
+    it's safe for the run loop to end.
+  * The `run` method will then end on the main thread, and return a value.
+
+In order to subclass the class, your class should:
+
+  * Subclass the `setup` method if there is any application-specific setup code
+    that needs to be executed.
+  * Subclass the `stop` method if there is any application-specific teardown code
+    that needs to be executed.
+  * Call the `stoppedWithReturnValue:` method once the `stop` method has been called
+    and the teardown has been completed.
+	
+You should also provide a `main` method such as the following, assuming your
+application class is called `MyFoundationApp`:
+
+```
+int main (int argc, const char* argv[]) {
+	int returnValue = 0;
+	@autoreleasepool {
+		returnValue = [(PGFoundationApp* )[MyFoundationApp sharedApp] run];
+	}
+    return returnValue;
+}
+```
+
+The following two sections provide more implementation details for use of the
+`PGClientKit` and `PGServerKit` in your own command-line tools.
 
 ### PGFoundationClient
 
