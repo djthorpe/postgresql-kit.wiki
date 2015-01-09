@@ -55,7 +55,114 @@ The following two sections provide more implementation details for use of the
 
 ### PGFoundationClient
 
-TODO
+The `PGFoundationClient` application demonstrates how to use the PGClientKit in
+order to provide a command-line interactive console. The `setup` and `stop` methods
+work as follows:
+
+```
+@implementation PGFoundationClient (SetupStop)
+
+-(void)setup {
+	[super setup];
+	
+	if([self url]==nil) {
+		// missing URL argument
+		[self stop];
+	}
+	if([self connect:[self url] inBackground:YES error:nil]==NO) {
+		// bad connection
+		[self stop];
+	}	
+	// set up a separate thread to deal with interactive input
+	[NSThread detachNewThreadSelector:@selector(readlineThread:) toTarget:self withObject:nil];
+}
+
+-(void)stop {
+	[super stop];
+
+	if([[self db] status]==PGConnectionStatusConnected) {
+		// disconnecting
+		[[self db] disconnect];
+	} else {
+		// no tear-down to be performed, so indicate stopped
+		[self stoppedWithReturnValue:0];
+	}
+}
+
+@end
+```
+
+Here, the connection can be done either in the foreground (blocking) or background (asynchronous).
+If the setup fails, `stop` is called immediately in order to shutdown the application. On successful
+initiation of the connection, however, a new thread is created in order to receive input from
+the terminal. This can't be done on the main thread due to that one processing messages
+on the main run loop.
+
+The `stop` method will only call the `disconnect` method if a connection is already
+made. If not, `stoppedWithReturnValue:` is called immediately since no disconnection
+needs to be performed. In the case of disconnection being required, a delegate
+is implemented to call the `stoppedWithReturnValue:` method instead:
+
+```
+@implementation PGFoundationClient (PGClientKitDelegate)
+
+-(void)connection:(PGConnection* )connection statusChange:(PGConnectionStatus)status {
+	if([super stopping] && status==PGConnectionStatusDisconnected) {
+		// indicate server connection has been shutdown
+		[self stoppedWithReturnValue:0];
+	}
+}
+
+@end
+
+```
+
+The interactive command thread works quite simply:
+
+```
+
+@implementation PGFoundationClient (InteractiveConsole)
+
+-(void)readlineThread:(id)anObject {
+	@autoreleasepool {
+		BOOL isRunning = YES;
+		while(isRunning) {
+			if([[self db] status] != PGConnectionStatusConnected) {
+				// wait for connection to be made
+				[NSThread sleepForTimeInterval:0.1];
+				continue;
+			}
+			// read command
+			NSString* line = [[self term] readline];
+			
+			// deal with CTRL+D
+			if(line==nil) {
+				isRunning = NO;
+				continue;
+			}
+			
+			// execute a statement, display result
+			NSString* result = [self execute:line];
+			[[self term] printf:result];
+		}
+	}
+	[self performSelectorOnMainThread:@selector(readlineThreadEnded:) withObject:nil waitUntilDone:YES];
+}
+
+
+-(NSString* )execute:(NSString* )statement {
+	PGResult* r = [[self db] execute:statement error:nil];
+	if(!r) return nil;
+	if([r dataReturned]==NO) {
+		return [NSString stringWithFormat:@"Affected Rows: %ld",[r affectedRows]];
+	} else {
+		return [r tableWithWidth:[[self term] columns]];
+	}
+}
+@end
+
+```
+
 
 ### PGFoundationServer
 
