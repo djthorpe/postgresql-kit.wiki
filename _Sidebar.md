@@ -1,14 +1,12 @@
-	* [[Home]]
-	* [[Changelog]]
-	* Frameworks
-		* [[PGServerKit]]
-		* [[PGClientKit]]
-		* [[PGSchemaKit]]
-		* [[PGDataKit]]
-	* Applications
-		* [[PGFoundationServer]]
-		* [[PGServer]]
-		* [[PGFoundationClient]]
-		* [[PGClient]]
-		* [[PGSchemaManager]]
+
+* [[Home]]
+* [[Changelog]]
+* Frameworks
+  * [[PGServerKit]]
+  * [[PGClientKit]]
+* Application Examples
+  * [[FoundationTools]]
+  * [[PGServer]]
+  * [[PGClient]]
+
 

@@ -16,15 +16,6 @@ The code provided will compile to the following products:
 	translates many PostgreSQL types to and from native Foundation
 	types (NSString, NSNumber, etc) and a way to extend to support more types.
 
-  * [[PGSchemaKit]] is a framework for managing database schemas. You can
-    include this framework in your applications, and have your database
-	schema definitions automatically install, upgrade and be deleted when
-	necessary. It also includes technology to allow you to be notified when
-	rows within tables are inserted, updated and deleted.
-
-  * [[PGControlsKit]] contains user interface controls for building the Cocoa
-    applications, including PGConsoleView and PGTabView.
-
   * [[PGServer]] is a user-space server application which allows you to 
     configure, run, administer and monitor a PostgresSQL server. It's purely 
 	an example of using PGServerKit and PGClientKit, since running a postgresql
@@ -34,12 +25,6 @@ The code provided will compile to the following products:
     administer and use a remote PostgreSQL server. Again, it's an example of 
 	using PGClientKit to connect to remote databases. There are variants of
 	PGClientKit for Mac and iOS.
-
-  * [[PGSchemaManager]] is a client-application to manage schemas in your 
-    databases, demonstrating the use of [[PGSchemaKit]]. Given a set of schema
-	product files, it will create, update and drop schemas and data, and
-	satisfy schema dependencies.
-
 
 #Screenshots!
 
