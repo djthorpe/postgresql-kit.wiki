@@ -26,7 +26,7 @@ The code provided will compile to the following products:
 	using PGClientKit to connect to remote databases. There are variants of
 	PGClientKit for Mac and iOS.
 
-  * [[Foundation|PGFoundationClient & PGFoundationServer]] are foundation tools
+  * [[PGFoundationClient & PGFoundationServer|Foundation]] are foundation tools
     which demonstrate how to use the frameworks on the command-line, rather than
 	in GUI applications.
 
