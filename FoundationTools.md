@@ -117,11 +117,18 @@ is implemented to call the `stoppedWithReturnValue:` method instead:
 
 ```
 
-The interactive command thread works quite simply:
+The interactive command thread works quite simply. A class called `Terminal`
+implements an interface to the build-in `readline` library, which includes
+the ability to edit the command line, store history, etc:
 
 ```
 
+@interface PGFoundationClient
+@property (readonly) Terminal* term;
+@end
+
 @implementation PGFoundationClient (InteractiveConsole)
+
 
 -(void)readlineThread:(id)anObject {
 	@autoreleasepool {
@@ -163,18 +170,82 @@ The interactive command thread works quite simply:
 
 ```
 
+The `tableWithWidth:` method provides a nice ASCII table output. Further output
+methods for CSV, HTML and JSON should also be implemented, eventually.
+
 
 ### PGFoundationServer
 
-This command-line application demonstrates how you can develop an application which includes a PostgreSQL database server 
-embedded within it. It depends on `PGServerKit.framework` being installed in the `../Frameworks` folder. To start the server,
-use the following command:
+The `PGFoundationServer` application demonstrates how to use the PGServerKit in
+order to provide a postgresql server which can be controlled programmatically.
+The main application class `PGFoundationServer` inherits from `PGFoundationApp`
+as before. The `setup` and `stop` methods work as follows:
+
+```
+@interface PGFoundationServer
+@property (retain) PGServer* server;
+@property (readonly) NSString* dataPath;
+@property (readonly) NSUInteger port;
+@property (readonly) NSString* hostname;
+@end
+
+@implementation PGFoundationServer (SetupStop)
+
+-(void)setup {
+	// bind to server
+	[self setServer:[PGServer serverWithDataPath:[self dataPath]]];
+	[[self server] setDelegate:self];
+	// start server
+	[[self server] startWithNetworkBinding:[self hostname] port:[self port]];
+}
+
+-(void)stop {
+	[super stop];
+	[[self server] stop];
+}
+
+@end
+```
+
+The `hostname` and `port` properties come from the command-line arguments,
+and the `dataPath` is set the users' `Application Support` folder. 
+
+The delegate method which reacts to server state changes is used to indicate
+that the application should end:
+
+```
+@implementation PGFoundationServer (PGServerDelegate)
+
+-(void)pgserver:(PGServer* )server stateChange:(PGServerState)state {
+	switch(state) {
+		case PGServerStateAlreadyRunning:
+		case PGServerStateRunning:
+			printf("Server is ready to accept connections\n\n");
+			break;
+		case PGServerStateError:
+			// error occured stopping server, so program should quit with -1 return value
+			printf("Server error, quitting\n");
+			[self stop];
+			[self stoppedWithReturnValue:-1];
+			break;
+		case PGServerStateStopped:
+			// quit the application
+			printf("Server stopped, ending application\n");
+			[self stop];
+			[self stoppedWithReturnValue:0];
+			break;
+	}
+}
+
+@end
+```
+
+To start the server, use the following command:
 
 	PGFoundationServer -hostname "*" -port 9001
 
-If the server has not yet been initialized, the server will be created first in the `~/Library/Application Support/PostgreSQL`
-folder before the server is started. If you start the application with no arguments, it uses the last used `hostname` and `port` 
-settings. Here is what the sample output appears like when the application is started:
+If the server has not yet been initialized, the server will be setup first. Here
+is what the sample output appears like when the application is started:
 
 ```
 host% PGFoundationServer -hostname "*" -port 9001
