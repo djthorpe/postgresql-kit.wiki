@@ -29,7 +29,7 @@ The code provided will compile to the following products:
     It's purely an example of using PGServerKit and PGClientKit, since running a 
     postgresql server in user-space isn't necessarily the best approach. The latter
     is a vague implementation of
-    [psql | http://www.postgresql.org/docs/9.4/interactive/app-psql.html]
+    [[psql | http://www.postgresql.org/docs/9.4/interactive/app-psql.html]]
 
   * (Still to be written is a clone of psql for iOS)
 
