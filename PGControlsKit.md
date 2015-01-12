@@ -5,7 +5,83 @@ TODO
 
 ## PGConnectionWindow
 
-TODO
+The `PGConnectionWindow` class is a window controller which provides sheet dialogs
+which can be used to enter login credentials for Postgresql servers. It also provides
+the following facilities:
+
+  * Ability to set username, database name, host
+  * Ability to set the port for the server
+  * Insist on SSL communication with the remote server
+  * Ability to enter credentials as a URL
+  * Status light on the login window which goes green when connection to the
+    remote server has been established, before authentication
+  * Ability to enter password and save it in the users' keychain
+  * Connection to the remote server in the background, allowing your user
+    interface to remain responsive
+
+In order to use the class, you need to retain an instantiated object within
+your application controller class. For example, your `init` method might look
+like this:
+
+```
+@implementation AppDelegate
+-(id)init {
+	self = [super init];
+	if(self) {
+		_connection = [PGConnectionWindowController new];
+		[_connection setDelegate:self];
+	}
+	return self;
+}
+@end
+```
+
+The `PGConnection` object is exposed through the `connection` property. For
+example, if the connection is yet to be connected, your login method might
+look like this:
+
+```
+-(void)loginWithWindow:(NSWindow* )window {
+	if([_connection connection] status]==PGConnectionStatusDisconnected) {
+		// begin sheet to login
+		[[self connection] beginSheetForParentWindow:window contextInfo:nil];
+	}
+}
+```
+
+Here, `window` is the main window of your application, and a sheet will appear
+which allows the user to enter their credentials. You need to implement the
+delegate method `connectionWindow:status:contextInfo:` in order to receive the
+status from the login window completion:
+
+  * `PGConnectionWindowStatusOK` will be returned when the user presses the OK button,
+    and the parameters that the user has entered are correct. In this case, execution
+	can then continue with a call to `connect`.
+  * `PGConnectionWindowStatusBadParameters` will be returned when the parameters
+    that the user have entered are incorrect and connection cannot continue.
+  * `PGConnectionWindowStatusCancel` will be returned when the user has pressed
+    the *Cancel* button.
+	
+There are other states which are returned after a call to the `connect` method:
+
+  * `PGConnectionWindowStatusNeedsPassword` will be returned when the login
+    cannot continue until a password is entered. In this case, you should call
+	the method `beginPasswordSheetForParentWindow:contextInfo:` which will
+	display a password on-screen.
+  * `PGConnectionWindowStatusConnectionError` will be returned if the connection
+    is rejected.
+  * `PGConnectionWindowStatusCancel` will be returned if the user clicks on the
+    *Cancel* button.
+  * `PGConnectionWindowStatusConnected` will be returned if the connection is
+    established. At this point your application can continue with processing.
+	
+If you want to disconnect from the remote server, you can call the `disconnect`
+method. Here is an example of how you might want to implement the 
+`connectionWindow:status:contextInfo:` method:
+
+```
+  TODO
+```
 
 ## PGSplitView
 
