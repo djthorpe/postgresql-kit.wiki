@@ -51,7 +51,7 @@ look like this:
 
 Here, `window` is the main window of your application, and a sheet will appear
 which allows the user to enter their credentials. You need to implement the
-delegate method `connectionWindow:status:contextInfo:` in order to receive the
+delegate method `connectionWindow:status:` in order to receive the
 status from the login window completion:
 
   * `PGConnectionWindowStatusOK` will be returned when the user presses the OK button,
