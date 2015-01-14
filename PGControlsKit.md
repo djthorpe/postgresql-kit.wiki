@@ -19,11 +19,22 @@ the following facilities:
   * Connection to the remote server in the background, allowing your user
     interface to remain responsive
 
+### Screenshots
+
+Here is a screenshot of the connection window:
+
+![PGConnectionWindow screenshot](https://raw.github.com/wiki/djthorpe/postgresql-kit/screenshots/PGControlsKit_PGConnectionWindow.png)
+
+The other windows within the window controller are for entering URL's instead
+of parameters, for entering passwords and reporting connection errors.
+
+### Using the class
+
 In order to use the class, you need to retain an instantiated object within
 your application controller class. For example, your `init` method might look
 like this:
 
-```
+```objc
 @implementation AppDelegate
 -(id)init {
 	self = [super init];
@@ -40,7 +51,7 @@ The `PGConnection` object is exposed through the `connection` property. For
 example, if the connection is yet to be connected, your login method might
 look like this:
 
-```
+```objc
 -(void)loginWithWindow:(NSWindow* )window {
 	if([_connection connection] status]==PGConnectionStatusDisconnected) {
 		// begin sheet to login
@@ -66,7 +77,7 @@ There are other states which are returned after a call to the `connect` method:
 
   * `PGConnectionWindowStatusNeedsPassword` will be returned when the login
     cannot continue until a password is entered. In this case, you should call
-	the method `beginPasswordSheetForParentWindow:contextInfo:` which will
+	the method `beginPasswordSheetForParentWindow:` which will
 	display a password on-screen.
   * `PGConnectionWindowStatusConnectionError` will be returned if the connection
     is rejected.
@@ -77,7 +88,7 @@ There are other states which are returned after a call to the `connect` method:
 	
 If you want to disconnect from the remote server, you can call the `disconnect`
 method. Here is an example of how you might want to implement the 
-`connectionWindow:status:contextInfo:` method:
+`connectionWindow:status` method:
 
 ```
   TODO
