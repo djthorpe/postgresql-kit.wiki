@@ -15,6 +15,7 @@ the following facilities:
   * Ability to enter credentials as a URL
   * Status light on the login window which goes green when connection to the
     remote server has been established, before authentication
+  * Ability to retrieve an existing password from the keychain
   * Ability to enter password and save it in the users' keychain
   * Connection to the remote server in the background, allowing your user
     interface to remain responsive
@@ -25,8 +26,16 @@ Here is a screenshot of the connection window:
 
 ![PGConnectionWindow screenshot](https://raw.github.com/wiki/djthorpe/postgresql-kit/screenshots/PGControlsKit_PGConnectionWindow.png)
 
-The other windows within the window controller are for entering URL's instead
-of parameters, for entering passwords and reporting connection errors.
+As the user enters the information, the remote server is "pinged" in the 
+background to see if these parameters would work for login. The status light
+next to the *OK* button turns green when the parameters entered are correct, and
+the button is enabled. When the status light is red, indicating invalid
+parameters, the button is disabled.
+
+There are other dialog windows which can be displayed. They are for 
+entering URL's instead of parameters, for entering passwords and reporting 
+connection errors. The *Cancel* button can be pressed in any one of these
+windows to indicate the connection flow should not continue.
 
 ### Using the class
 

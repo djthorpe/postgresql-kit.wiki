@@ -44,6 +44,11 @@ Here is the PGServer configuration screen:
 
 ![PGServer screenshot](https://raw.github.com/wiki/djthorpe/postgresql-kit/screenshots/PGServer_configuration.png)
 
+Here is a screenshot of the connection window, which is available for use in
+your cocoa applications by using the [[PGControlsKit]] framework:
+
+![PGConnectionWindow screenshot](https://raw.github.com/wiki/djthorpe/postgresql-kit/screenshots/PGControlsKit_PGConnectionWindow.png)
+
 More screenshots of [[PGServer]] and [[PGClient]] on their respective product
 pages.
 
