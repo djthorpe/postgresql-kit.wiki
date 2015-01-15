@@ -5,9 +5,9 @@ TODO
 
 ## PGConnectionWindow
 
-The `PGConnectionWindow` class is a window controller which provides sheet dialogs
-which can be used to enter login credentials for Postgresql servers. It also provides
-the following facilities:
+The `PGConnectionWindowController` class is a window controller which provides 
+sheet dialogs which can be used to enter login credentials for Postgresql 
+servers. It also provides the following facilities:
 
   * Ability to set username, database name, host
   * Ability to set the port for the server
@@ -105,7 +105,15 @@ TODO
 
 The `PGSplitViewController` is a vertical split view class with a status bar at the bottom
 of the view. You can independently set the left-hand custom view and the
-right-hand custom view. The class is an NSViewController class, so to embed
+right-hand custom view. 
+
+### Screenshots
+
+TODO
+
+### How to use the class
+
+The class is an NSViewController class, so to embed
 it in your own view you can implement the following code:
 
 ```objc
@@ -133,11 +141,33 @@ it in your own view you can implement the following code:
 
 ## PGSourceView
 
+The `PGSourceViewController` is an implementation of `NSOutlineView` which is
+focussed on implementing a structure suitable as source view suitable for data 
+structures which can contain Postgresql connection and query information.
+
+### Screenshots
+
+TODO
+
+### How to use the class
+
+
 ## PGConsoleView
+
+The `PGConsoleViewController` is an implementation of a green-screen style
+console, which allows for output, command-line input, storing history, copy,
+paste and editing.
+
+### Screenshots
+
+TODO
+
+### How to use the class
 
 TODO
 
 ## PGTabView
+
 
 TODO
 
