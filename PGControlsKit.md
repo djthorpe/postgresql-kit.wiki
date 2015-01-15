@@ -99,13 +99,39 @@ If you want to disconnect from the remote server, you can call the `disconnect`
 method. Here is an example of how you might want to implement the 
 `connectionWindow:status` method:
 
-```
-  TODO
-```
+TODO
 
 ## PGSplitView
 
-TODO
+The `PGSplitViewController` is a vertical split view class with a status bar at the bottom
+of the view. You can independently set the left-hand custom view and the
+right-hand custom view. The class is an NSViewController class, so to embed
+it in your own view you can implement the following code:
+
+```objc
+@implementation AppDelegate (SplitView)
+
+-(void)addSplitViewWithLeftView:(id)leftView rightView:(id)rightView {
+	NSView* contentView = [[self window] contentView];
+	PGSplitViewController* splitView = [PGSplitViewController new];
+
+	// set up content view and constraints
+	[contentView addSubview:splitView];
+	[splitView setTranslatesAutoresizingMaskIntoConstraints:NO];
+	NSDictionary *views = NSDictionaryOfVariableBindings(splitView);
+	[contentView addConstraints:[NSLayoutConstraint constraintsWithVisualFormat:@"H:|[splitView]|" options:0 metrics:nil views:views]];
+	[contentView addConstraints:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|[splitView]|" options:0 metrics:nil views:views]];
+	
+	// add left and right views
+	[[self splitView] setLeftView:leftView];
+	[[self splitView] setRightView:rightView];
+}
+
+@end
+
+```
+
+## PGSourceView
 
 ## PGConsoleView
 
