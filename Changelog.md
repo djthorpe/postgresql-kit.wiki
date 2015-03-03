@@ -1,4 +1,30 @@
 
+
+### March 2015
+
+Some progress on PGClientKit and some sample Mac programs in order to demonstrate
+the use of PGClientKit. Notably the following additions have been made:
+
+  * PGClientKit now contains a completely re-written PGConnection, and there is
+    a new PGConnectionPool object which will be used to store information about
+	sets of database connections. The idea is that a "pool" of connections allows
+	querying using several strategies (round robin, sharding, etc.)
+  * PGClientKit also contains a basic set of query-writing classes under PGQuery,
+    for administrative tasks and fetching data tasks.
+  * PGDataKit will soon contain methods for importing and exporting data between
+    local filesystems and databases for CSV & XML.
+  * PGControlsKit is in the progress of being written for Cocoa, which will be
+    extensively used in the Macintosh Cocoa apps PGClient and PGServer
+  * Unit Tests are in the progress of being updated.
+
+After this work is done, the aim is to start the iOS development of a sample
+application (PGClient for iOS). PGSchemaKit is likely to be removed, but moved
+into a second project, which will be useful for developing a CoreData-style
+system eventually. With the removal, it's likely the work on this project
+will complete at that point, documentation will be completed, and everything 
+will finally move into beta, by the end of 2015. Phew!
+
+
 ### January 2015
 
 Updated project for latest versions of OpenSSL, Postgresql, XCode, Mac OS and iOS
@@ -42,7 +68,7 @@ There is still some work to do to create a new alpha release.
 
 November 22nd 2009
 
-Tagged 'alpha004' n the repository and uploaded a new .zip file which only includes the preference pane. In this version:
+Tagged 'alpha004' in the repository and uploaded a new .zip file which only includes the preference pane. In this version:
 
   * Upgraded postgresql to version 8.4.1
   * No longer a universal binary package - only compiles 64-bit for Mac OS X 10.6
