@@ -16,13 +16,25 @@ In addition, there are two main areas which the framework covers:
 ## Table of contents
 
   * Obtaining and/or building the framework for iOS and Macintosh
+    * Building the frameworks from source
+	* Using the frameworks within your application
+	* Runloops and threads
   * Connecting and disconnecting to remote servers
-  * Passwords and connection challenges
-  * Ping and reset methods
-  * Notifications
-  * Executing & cancelling statements
+    * Connection URL's
+    * Passwords and connection challenges
+    * Ping and reset methods
+  * Implementing a delegate
+    * Retrieving passwords
+    * Notifications
+  * Executing statements
+    * Text and binary modes
+	* Binding parameters
+	* Constructing statements with PGQuery
+	* Cancelling execution
+	* Preparing statements
+	* Transations and rollback
   * Data returned from the server
-  * Implementing custom data types
+    * Implementing custom data types
   * Unit tests
   * Implementing connection pools
 
@@ -75,7 +87,7 @@ create a PGConnection object. For example:
 
 int main(int argc, char** argv) {
   @autoreleasepool {
-    PGConnection* db = [[PGConnection alloc] init];
+    PGConnection* db = [PGConnection new];
 	...
   }
 }
@@ -84,11 +96,31 @@ int main(int argc, char** argv) {
 
 ## Connecting and disconnecting to remote servers
 
+There are several methods to connect and disconnect to remote PostgreSQL servers,
+and do a variety of tasks related to these connections. There are in general
+*syncronous* and *asyncronous* versions of these methods. The latter would be used
+when you don't wish to block foreground activities.
+
+  * The `connectForURL:whenDone:` method connects to the remote server asyncronously,
+    and returns the result of that connection attempt.
+  * The `connectForURL:usedPassword:error:` method connections to the remote server syncronously.
+  * The `disconnect` method will disconnect from the remote server syncronously.
+  * The `pingForURL:whenDone:` method attempts to determine if the remote server
+    is available for connecting asyncronously.
+  * The `pingForURL:error:` method performs the same function, but syncronously.
+  * The `resetWhenDone` method attempts to reconnect to the remote server with the same
+    URL asyncronously.
+  * The `resetReturningError:` method attempts the same syncronously.
+
+Examples of these methods are provided in the following section.
+
+### Connection URL's
+
 To connect to a PostgreSQL server, you'll need to construct an NSURL object
 which describes the endpoint. Connection URL's can use any form 
-described at http://www.postgresql.org/docs/9.2/static/libpq-connect.html#LIBPQ-CONNSTRING
+described within the [libpq documentation](http://www.postgresql.org/docs/9.2/static/libpq-connect.html#LIBPQ-CONNSTRING)
 
-The method can be set as:
+The HTTP method can be set as:
 
   * `postgresql://` and `pgsql://` sets `sslmode` as `prefer`
   * `postgresqls://` and `pgsqls://` sets `sslmode` as `require`
@@ -100,7 +132,7 @@ postgresql://user@:56/database
 pgsqls://other@localhost/otherdb?connect_timeout=10
 ```
 
-The helper category `NSURL+PGAdditions` provides you with some convenience
+The framework helper category `NSURL+PGAdditions` provides you with some convenience
 methods in order to construct URLs:
 
 ```objc
@@ -114,10 +146,11 @@ methods in order to construct URLs:
 For example, you may want to construct and connect to a local database:
 
 ```objc
-	PGConnection* db = [[PGConnection alloc] init];
+	PGConnection* db = [PGConnection new];
 	NSURL* dsn = [NSURL URLWithLocalDatabase:@"postgresql" username:@"postgresql" params:nil];
 	NSError* error = nil;
-	if([db connectWithURL:dsn error:&error]==NO) {
+	BOOL usedPassword = NO;
+	if([db connectForURL:dsn usedPassword:&password error:&error]==NO) {
 		...
 	}
 ```
@@ -125,35 +158,28 @@ For example, you may want to construct and connect to a local database:
 Alternatively, connect to a remote server and force encrypted connections:
 
 ```objc
-	PGConnection* db = [[PGConnection alloc] init];
+	PGConnection* db = [PGConnection new];
 	NSURL* dsn = [NSURL URLWithHost:@"remote.database" ssl:YES database:@"postgresql" username:@"postgresql" params:@{ @"connect_timeout": @"20" }];
 	NSError* error = nil;
-	if([db connectWithURL:dsn error:&error]==NO) {
+	BOOL usedPassword = NO;
+	if([db connectForURL:dsn usedPassword:&password error:&error]==NO) {
 		...
 	}
 ```
 
-Instead of constructing and then connecting, you can use the following
-convenience method:
+### Connecting syncronously and asyncronously
 
-```objc
-@interface PGConnection (Constructors)
-+(PGConnection* )connectionWithURL:(NSURL* )theURL error:(NSError** )error;
-@end
-```
 
-This method constructs a connection object and attempts to connect to the
-endpoint in the foreground. On error, nil is returned and an error message
-is provided for display.
+### Passwords and connection challenges
+
+
+### Ping and reset methods
+
+
+## Notifications
 
 
 
-It is suggested to disallow storing or passing the password as part of the URI 
-connection information. If you need to pass a password into the connection
-flow, then implement the delegate `connectionPasswordForParameters:` 
-instead (see below on implementing a delegate).
-
-## Connecting in the foreground and background
 
 
 
