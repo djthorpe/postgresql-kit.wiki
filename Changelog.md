@@ -24,6 +24,8 @@ system eventually. With the removal, it's likely the work on this project
 will complete at that point, documentation will be completed, and everything 
 will finally move into beta, by the end of 2015. Phew!
 
+*Please note* development is currently being done on the `dev` branch, and will
+be merged into the `master` branch as new alpha versions are tagged up.
 
 ### January 2015
 
