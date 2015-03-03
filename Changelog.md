@@ -2,18 +2,19 @@
 
 ### March 2015
 
-Some progress on PGClientKit and some sample Mac programs in order to demonstrate
+Some progress on [[PGClientKit]] and some sample Mac programs in order to demonstrate
 the use of PGClientKit. Notably the following additions have been made:
 
-  * PGClientKit now contains a completely re-written PGConnection, and there is
+  * [[PGClientKit]] now contains a completely re-written PGConnection, and there is
     a new PGConnectionPool object which will be used to store information about
 	sets of database connections. The idea is that a "pool" of connections allows
 	querying using several strategies (round robin, sharding, etc.)
-  * PGClientKit also contains a basic set of query-writing classes under PGQuery,
+  * [[PGClientKit]] also contains a basic set of query-writing classes under PGQuery,
     for administrative tasks and fetching data tasks.
-  * PGDataKit will soon contain methods for importing and exporting data between
-    local filesystems and databases for CSV & XML.
-  * PGControlsKit is in the progress of being written for Cocoa, which will be
+  * [[PGDataKit]] will soon contain methods for importing and exporting data between
+    local filesystems and databases for CSV & XML, and likely some reflection on
+	tables, schemas, databases, etc.
+  * [[PGControlsKit]] is in the progress of being written for Cocoa, which will be
     extensively used in the Macintosh Cocoa apps PGClient and PGServer
   * Unit Tests are in the progress of being updated.
 
