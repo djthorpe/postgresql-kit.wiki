@@ -15,7 +15,7 @@ In addition, there are two main areas which the framework covers:
 	
 ## Table of contents
 
-  * Building the framework for iOS and Macintosh
+  * Obtaining and/or building the framework for iOS and Macintosh
   * Connecting and disconnecting to remote servers
   * Passwords and connection challenges
   * Ping and reset methods
@@ -26,27 +26,42 @@ In addition, there are two main areas which the framework covers:
   * Unit tests
   * Implementing connection pools
 
-## Building the Frameworks
+## Obtaining and/or building the frameworks
 
-There are two targets for the framework, one for the Mac OS platform and one
-for the iOS platform. 
+To obtain the latest version of the frameworks, you can navigate to the
+[releases](https://github.com/djthorpe/postgresql-kit/releases) section of the
+project, where you'll find compiled versions of the frameworks for both iOS
+and Macintosh in a single archive file.
 
-If you wish to compile your own, use the following commands when you
-are located in the project folder:
+### Building the frameworks
 
+Alternatively, you can build the frameworks from source. There are two targets
+for the framework, one for the Mac OS platform and one for the iOS platform. The
+simplest way is to use the `build-frameworks.sh` shell script:
+
+```shell
+cd postgresql-kit
+etc/build-frameworks.sh
 ```
+
+This builds all the frameworks. In order to build only the single framework for
+both iOS and Macintosh, use the following:
+
+```shell
+cd postgresql-kit
 CONFIGURATION=Release
 xcodebuild -target "PGClientKit_ios" -configuration ${CONFIGURATION} || exit -1
 xcodebuild -target "PGClientKit_mac" -configuration ${CONFIGURATION} || exit -1
 ```
 
+### Using the frameworks within your application
+
 The two target frameworks are `PGClientKit_ios.framework` and 
-`PGClientKit.framework`. Add these to your linked frameworks. For Mac OS X,
-you'll need to copy the framework into your Application as part of the
+`PGClientKit.framework`. In general these will be placed in the `build/Release`
+folder within the project folder. Add these to your linked frameworks. For 
+Macintosh, you'll need to copy the framework into your Application as part of the
 build phases: Simply add a "Copy Files" build phase and use "Frameworks" as the
 destination.
-
-## Using the framework
 
 To use the framework within your source code, include the header file and
 create a PGConnection object. For example:
@@ -67,7 +82,7 @@ int main(int argc, char** argv) {
 
 ```
 
-## Connection URL's
+## Connecting and disconnecting to remote servers
 
 To connect to a PostgreSQL server, you'll need to construct an NSURL object
 which describes the endpoint. Connection URL's can use any form 
