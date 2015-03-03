@@ -4,6 +4,28 @@ Cocoa or iOS application. It uses the PostgreSQL library `libpq` to do most of
 the work, but also provides a bridge between PostgreSQL data types and NSObject
 plus other native types (see below for what is supported).
 
+In addition, there are two main areas which the framework covers:
+
+  * The `PGResult` class provides methods to read data and status returned from
+    the server once commands have been executed.
+  * The `PGQuery` class provides the ability to construct commands and queries
+    to send to the server in a programmatic way. There are a variety of 
+	subclasses which allow you to create different types of queries; for example,
+	`PGSelect` is used to create `SELECT` statements.
+	
+## Table of contents
+
+  * Building the framework for iOS and Macintosh
+  * Connecting and disconnecting to remote servers
+  * Passwords and connection challenges
+  * Ping and reset methods
+  * Notifications
+  * Executing & cancelling statements
+  * Data returned from the server
+  * Implementing custom data types
+  * Unit tests
+  * Implementing connection pools
+
 ## Building the Frameworks
 
 There are two targets for the framework, one for the Mac OS platform and one
