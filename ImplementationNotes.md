@@ -242,3 +242,30 @@ for(Person* p in objs) {
 
 ```
 
+PGConnectionPool
+  tag => [ { connection, url, weight }, ... ]
+  tag => [ { connection, url, weight }, ... ]
+
+A tag refers to a set of connections. You add a connection into a tag using:
+
+NSUInteger index = [pool addConnectionWithURL:url weight:weight tag:tag];
+
+You can remove a connection using [pool removeConnectionWithTag:tag index:index];
+
+The index returned will be used to modify each connection, it should start at 1. Once you've added
+in all your connections, you can [pool connectWithTag:tag] and [pool disconnectWithTag:tag] to set
+the state to "up" or "down" for each tag. Individual connections within each tag pool will also
+become enabled and disabled as things happen over time.
+
+the execution methods are [pool query:query tag:tag] and [pool cancelForTag:tag] - these
+will send in a round-robin mechanism by picking the next best connection to use.
+
+
+
+
+
+
+
+
+
+
