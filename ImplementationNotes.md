@@ -242,6 +242,18 @@ for(Person* p in objs) {
 
 ```
 
+PGConnectionPool* pool = [PGConnectionPool sharedObject];
+
+[pool setDelegate:self];
+[pool setMode:PGConnectionPoolSimple];
+[pool setUseKeychain:YES];
+[pool addConnectionWithURL:url weight:weight tag:tag];
+[pool removeConnectionsForTag:tag];
+
+[pool query:query tag:tag callback:^(PGResult* result,NSError* error) {
+	....
+}];
+
 PGConnectionPool
   tag => [ { connection, url, weight }, ... ]
   tag => [ { connection, url, weight }, ... ]
