@@ -242,10 +242,11 @@ for(Person* p in objs) {
 
 ```
 
-PGConnectionPool* pool = [PGConnectionPool sharedObject];
+PGConnectionPool* pool = [PGConnectionPool sharedSimplePool]; // one connection per tag
+PGConnectionPool* pool = [PGConnectionPool sharedRoundRobinPool]; // multiple replicated databases per tag
+PGConnectionPool* pool = [PGConnectionPool sharedShardedPool]; // sharded data across several databases....
 
 [pool setDelegate:self];
-[pool setMode:PGConnectionPoolSimple];
 [pool setUseKeychain:YES];
 [pool addConnectionWithURL:url weight:weight tag:tag];
 [pool removeConnectionsForTag:tag];
