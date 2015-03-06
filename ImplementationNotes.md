@@ -279,7 +279,13 @@ PGUnion
 PGUpdate
 PGDelete
 PGPredicate
-PGTableSource
+
+PGTableSource (schema,tablename)
+PGJoinSource PGTableSource/Alias,PGTableSource/Alias,PGPredicate,options
+PGUnion PGSelect,,....
+PGUpdate PGTableSource,NSDictionary,PGPredicate
+PGDelete PGTableSource,PGPredicate
+
 
 PGSelect* select = [PGSelect new];
 
@@ -303,6 +309,16 @@ PGSelect* select = [PGSelect new];
 +(PGPredicate* )predicateWithString:
 +(PGPredicate* )predicateWithIdentifier: table:
 +(PGPredicate* )predicateWithFunction:(NSString* )function,...;
+
+
+// DELETE FROM table WHERE ((TRUE AND TRUE) OR FALSE);
+PGDelete* delete = [PGDelete deleteFromTable:@"table"];
+[delete where:[PGPredicate predicateWithBool:YES]];
+[delete andWhere:[PGPredicate predicateWithBool:YES]];
+[delete orWhere:[PGPredicate predicateWithBool:NO]];
+
+
+
 
 
 
