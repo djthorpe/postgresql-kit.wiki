@@ -274,6 +274,39 @@ the execution methods are [pool query:query tag:tag] and [pool cancelForTag:tag]
 will send in a round-robin mechanism by picking the next best connection to use.
 
 
+PGSelect
+PGUnion
+PGUpdate
+PGDelete
+PGPredicate
+PGTableSource
+
+PGSelect* select = [PGSelect new];
+
+[select setTableSource:@"table" schema:@"public" alias:@"T"];
+[select setSourceCrossJoin:@"table" with:@"table"];
+[select setSourceJoin:[PGTableSource table:@"table1"] with:[PGTableSource table:@"table2"] on:(PGPredicate* ) options:(int)options];
+
+[select setColumnsAndAliases:@{
+  @"A": @"column1",
+  @"B": @"column2",
+  @"C": [PGPredicate numberWithInteger:1],
+  @"D": [PGSelect xxxx]
+} order:@[ @"A",@"C",@"B" ]];
+  
+// methods to set output columns
+-(void)setColumns:(NSArray* )columns;
+-(void)setColumnsAndAliases:(NSDictionary* )columns order:(NSArray* )aliases;
+
++(PGPredicate* )predicateWithInteger:
++(PGPredicate* )predicateWithBool:
++(PGPredicate* )predicateWithString:
++(PGPredicate* )predicateWithIdentifier: table:
++(PGPredicate* )predicateWithFunction:(NSString* )function,...;
+
+
+
+
 
 
 
