@@ -6,19 +6,19 @@ plus other native types (see below for what is supported).
 
 In addition, there are two main areas which the framework covers:
 
-  * The `PGResult` class provides methods to read data and status returned from
-    the server once commands have been executed.
-  * The `PGQuery` class provides the ability to construct commands and queries
-    to send to the server in a programmatic way. There are a variety of 
+  * The `PGResult` set of classes provides methods to read data and status 
+    returned from the server once commands have been executed.
+  * The `PGQuery` set of classes provides the ability to construct commands and 
+    queries to send to the server in a programmatic way. There are a variety of 
 	subclasses which allow you to create different types of queries; for example,
-	`PGSelect` is used to create `SELECT` statements.
+	`PGQuerySelect` is used to create `SELECT` statements, and `PGQueryUpdate`
+	can be used to programmatically create `UPDATE` statements, and so forth.
 	
 ## Table of contents
 
   * Obtaining and/or building the framework for iOS and Macintosh
     * Building the frameworks from source
 	* Using the frameworks within your application
-	* Runloops and threads
   * Connecting and disconnecting to remote servers
     * Connection URL's
     * Passwords and connection challenges
@@ -26,15 +26,19 @@ In addition, there are two main areas which the framework covers:
   * Implementing a delegate
     * Retrieving passwords
     * Notifications
+  * Building query statements
+    * The PGQuery set of classes
+	* Extending PGQuery
   * Executing statements
     * Text and binary modes
 	* Binding parameters
-	* Constructing statements with PGQuery
 	* Cancelling execution
 	* Preparing statements
 	* Transations and rollback
   * Data returned from the server
-    * Implementing custom data types
+    * Using PGResult
+	* Implementing custom data types for PGResult
+	* Outputting data in text, XML, HTML and CSV formats
   * Unit tests
   * Implementing connection pools
 
@@ -45,7 +49,7 @@ To obtain the latest version of the frameworks, you can navigate to the
 project, where you'll find compiled versions of the frameworks for both iOS
 and Macintosh in a single archive file.
 
-### Building the frameworks
+### Building the frameworks from source
 
 Alternatively, you can build the frameworks from source. There are two targets
 for the framework, one for the Mac OS platform and one for the iOS platform. The
@@ -94,6 +98,13 @@ int main(int argc, char** argv) {
 
 ```
 
+Due to the asyncronous nature of the framework, you'll need to ensure there is 
+a runloop operating when using the framework, since data is processed by callback
+mechanisms triggered by the runloop. If you're using the framework as a Foundation
+tool, this isn't a problem however. For more information, see the sample code 
+[[PGFoundationClient & PGFoundationServer|FoundationTools]] which explains
+patterns you can use.
+
 ## Connecting and disconnecting to remote servers
 
 There are several methods to connect and disconnect to remote PostgreSQL servers,
@@ -118,7 +129,7 @@ Examples of these methods are provided in the following section.
 
 To connect to a PostgreSQL server, you'll need to construct an NSURL object
 which describes the endpoint. Connection URL's can use any form 
-described within the [libpq documentation](http://www.postgresql.org/docs/9.2/static/libpq-connect.html#LIBPQ-CONNSTRING)
+described within the [libpq documentation](http://www.postgresql.org/docs/9.4/static/libpq-connect.html#LIBPQ-CONNSTRING)
 
 The HTTP method can be set as:
 

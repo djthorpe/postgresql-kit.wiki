@@ -272,7 +272,20 @@ become enabled and disabled as things happen over time.
 the execution methods are [pool query:query tag:tag] and [pool cancelForTag:tag] - these
 will send in a round-robin mechanism by picking the next best connection to use.
 
+----
 
+a higher-level query mechanism for returning information which can be charted
+in some way:
+
+PGQueryData = [PGQueryData dataWithSource:(PGQuerySource* )source
+            dimensions:(NSArray* )dimensions
+			metrics:(NSArray* )metrics
+			filters:(NSArray* )filters];
+			
+PGResultData = [connection execute:query];
+
+// output SVG graph
+[result svgWithGraphType:PGResultDataLineGraph];
 
 
 
